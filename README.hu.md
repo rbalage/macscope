@@ -89,9 +89,15 @@ files_root = ""              # üres = $HOME
 | `catppuccin` | lágy pasztell mocha |
 | `gruvbox` | meleg retro |
 | `nord` | hideg skandináv |
+| `dracula` | klasszikus sötét, élénk lila |
+| `rose-pine` | lágy rózsa-fekete |
+| `kanagawa` | japán ihletésű, mély kék |
+| `everforest` | erdei zöld |
+| `one-dark` | Atom One Dark |
+| `solarized-dark` | klasszikus Solarized |
 | `mono` | szín nélküli, ANSI-barát |
 
-A `T` bármelyik panelen azonnal a következő témára vált (a választás a következő indításig él; startup téma a configban).
+A `T` bármelyik panelen megnyitja a témaválasztót; a nyilakkal azonnal előnézhető, Enter/Esc megtartja. A startup téma a configban állítható.
 
 ## Billentyűk
 
@@ -99,9 +105,10 @@ A `T` bármelyik panelen azonnal a következő témára vált (a választás a k
 |---|---|
 | `1`–`9`, `Tab`, `Shift+Tab` | tab váltás |
 | `?` | súgó |
-| `T` | téma váltás |
+| `T` | témaválasztó (15 paletta) |
 | `B` | chart-háttér váltása (panel / terminal / subtle / dark) |
 | `p` | frissítés szüneteltetése |
+| `-` / `+` | gyorsabb / lassabb refresh (250 ms – 5 s) |
 | `R` | azonnali frissítés |
 | `q` / `Ctrl+C` | kilépés |
 
