@@ -201,12 +201,11 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App) {
             if area.width < 100 {
                 clock.format("%a %d %b").to_string()
             } else {
-                let refresh = if app.refresh_ms >= 1000 {
-                    format!("{}s", app.refresh_ms / 1000)
-                } else {
-                    format!("{}ms", app.refresh_ms)
-                };
-                format!("{} · refresh {refresh}", clock.format("%a %d %b"))
+                format!(
+                    "{} · refresh {}",
+                    clock.format("%a %d %b"),
+                    crate::format::refresh_interval(app.refresh_ms)
+                )
             },
             Style::default().fg(theme.dim),
         )),
@@ -387,7 +386,7 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &App) {
             right_spans.push(widgets::keycap(theme, "q"));
         } else {
             right_spans.push(widgets::keycap(theme, "T"));
-            right_spans.push(Span::styled(" next  ", Style::default().fg(theme.dim)));
+            right_spans.push(Span::styled(" themes  ", Style::default().fg(theme.dim)));
             right_spans.push(widgets::keycap(theme, "q"));
             right_spans.push(Span::styled(" quit ", Style::default().fg(theme.dim)));
         }

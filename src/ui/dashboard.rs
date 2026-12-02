@@ -385,7 +385,53 @@ fn draw_mem(frame: &mut Frame, area: Rect, app: &App) {
     }
 
     let bar_width = (rest.width as usize).saturating_sub(19).max(4);
+    let available = app.sys.mem_available_effective();
+    let app_mem = app.sys.mem_app();
+    let cached = app.sys.mem_cached();
+    let other = app.sys.mem_other();
+    let legend = |items: &[(&str, u64, ratatui::style::Color)]| -> Line<'static> {
+        let mut spans = vec![Span::raw(" ")];
+        for (label, bytes, color) in items {
+            if *bytes == 0 {
+                continue;
+            }
+            spans.push(Span::styled("■ ", Style::default().fg(*color)));
+            spans.push(Span::styled(
+                (*label).to_string(),
+                Style::default().fg(theme.dim),
+            ));
+            spans.push(Span::styled(
+                format!(" {}", format::bytes(*bytes)),
+                Style::default().fg(theme.fg),
+            ));
+            spans.push(Span::raw("  "));
+        }
+        Line::from(spans)
+    };
+
     let mut lines = vec![
+        Line::from(widgets::stacked_bar(
+            &[
+                (mem.wired, theme.dim),
+                (app_mem, theme.mem),
+                (mem.compressed, theme.warn),
+                (cached, theme.accent),
+                (other, theme.gpu),
+                (mem.free, theme.border),
+            ],
+            rest.width as usize,
+        )),
+        legend(&[
+            ("Wired", mem.wired, theme.dim),
+            ("App", app_mem, theme.mem),
+            ("Compr.", mem.compressed, theme.warn),
+        ]),
+        legend(&[
+            ("Cached", cached, theme.accent),
+            ("Free", mem.free, theme.border),
+            ("Other", other, theme.gpu),
+        ]),
+        Line::from(""),
         widgets::gradient_meter(
             theme,
             "Used",
@@ -397,24 +443,6 @@ fn draw_mem(frame: &mut Frame, area: Rect, app: &App) {
         ),
         widgets::gradient_meter(
             theme,
-            "Wired",
-            &format::bytes(mem.wired),
-            ratio(mem.wired, mem.total),
-            bar_width,
-            theme.accent,
-            theme.net_rx,
-        ),
-        widgets::gradient_meter(
-            theme,
-            "Compr.",
-            &format::bytes(mem.compressed),
-            ratio(mem.compressed, mem.total),
-            bar_width,
-            theme.disk,
-            theme.warn,
-        ),
-        widgets::gradient_meter(
-            theme,
             "Swap",
             &format!("{:.0}%", ratio(mem.swap_used, mem.swap_total) * 100.0),
             ratio(mem.swap_used, mem.swap_total),
@@ -422,17 +450,27 @@ fn draw_mem(frame: &mut Frame, area: Rect, app: &App) {
             theme.gpu,
             theme.mem,
         ),
+        {
+            let mut line = widgets::kv(theme, "Available", format::bytes(available));
+            line.spans.push(Span::styled(
+                "  reclaimable",
+                Style::default().fg(theme.dim),
+            ));
+            line
+        },
+        Line::from(vec![
+            Span::styled("  ", Style::default()),
+            Span::styled(
+                format!(
+                    "{} total · {} swap used / {}",
+                    format::bytes(mem.total),
+                    format::bytes(mem.swap_used),
+                    format::bytes(mem.swap_total)
+                ),
+                Style::default().fg(theme.dim),
+            ),
+        ]),
     ];
-
-    if rest.height as usize > lines.len() + 1 {
-        lines.push(Line::from(""));
-        lines.push(widgets::kv(
-            theme,
-            "Available",
-            format::bytes(mem.available),
-        ));
-        lines.push(widgets::kv(theme, "Free", format::bytes(mem.free)));
-    }
 
     let mut top: Vec<&crate::collectors::system::ProcRow> = app.sys.processes.iter().collect();
     top.sort_by_key(|process| std::cmp::Reverse(process.rss));

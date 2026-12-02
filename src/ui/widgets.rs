@@ -78,6 +78,19 @@ pub fn gradient_meter(
     Line::from(spans)
 }
 
+/// One horizontal meter cell: the bottom seven eighths are the bar colour and
+/// the top eighth is a separator that fades from left to right across the fill.
+fn meter_bar(color: Color, index: usize, width: usize) -> Span<'static> {
+    let t = if width <= 1 {
+        0.0
+    } else {
+        index as f32 / (width - 1) as f32
+    };
+    let dark = Theme::mix(color, Color::Rgb(255, 255, 255), 0.16);
+    let separator = Theme::mix(dark, color, t);
+    Span::styled("▇", Style::default().fg(color).bg(separator))
+}
+
 /// Just the colored bar, reusable for tables and custom cards.
 pub fn gradient_bar(
     theme: &Theme,
@@ -97,10 +110,7 @@ pub fn gradient_bar(
         } else {
             index as f32 / (width - 1) as f32
         };
-        spans.push(Span::styled(
-            "█",
-            Style::default().fg(Theme::mix(start, end, t)),
-        ));
+        spans.push(meter_bar(Theme::mix(start, end, t), index, filled));
     }
     if filled < width {
         spans.push(Span::styled(
@@ -116,13 +126,44 @@ pub fn solid_bar(theme: &Theme, ratio: f64, width: usize, color: Color) -> Vec<S
     let filled = (ratio.clamp(0.0, 1.0) * width as f64).round() as usize;
     let filled = filled.min(width);
     let mut spans = Vec::with_capacity(2);
-    if filled > 0 {
-        spans.push(Span::styled("█".repeat(filled), Style::default().fg(color)));
+    for index in 0..filled {
+        spans.push(meter_bar(color, index, filled));
     }
     if filled < width {
         spans.push(Span::styled(
             "░".repeat(width - filled),
             Style::default().fg(theme.border),
+        ));
+    }
+    spans
+}
+
+/// A single-line stacked composition bar. Zero-valued segments are skipped;
+/// the last segment absorbs rounding so the bar always spans `width`.
+pub fn stacked_bar(segments: &[(u64, Color)], width: usize) -> Vec<Span<'static>> {
+    let width = width.max(1);
+    let visible: Vec<&(u64, Color)> = segments.iter().filter(|(value, _)| *value > 0).collect();
+    let total: u64 = visible.iter().map(|(value, _)| *value).sum();
+    if total == 0 || visible.is_empty() {
+        return vec![Span::styled(" ".repeat(width), Style::default())];
+    }
+    let mut spans = Vec::with_capacity(visible.len() + 1);
+    let mut used = 0usize;
+    for (index, (value, color)) in visible.iter().enumerate() {
+        let cells = if index + 1 == visible.len() {
+            width.saturating_sub(used)
+        } else {
+            (((*value as f64 / total as f64) * width as f64).round() as usize).min(width - used)
+        };
+        if cells > 0 {
+            spans.push(Span::styled("█".repeat(cells), Style::default().fg(*color)));
+            used += cells;
+        }
+    }
+    if used < width {
+        spans.push(Span::styled(
+            "█".repeat(width - used),
+            Style::default().fg(Color::DarkGray),
         ));
     }
     spans

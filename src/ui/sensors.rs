@@ -12,23 +12,34 @@ use crate::ui::widgets;
 pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
     if area.height < 18 {
         let [battery, power] =
-            Layout::vertical([Constraint::Percentage(42), Constraint::Percentage(58)]).areas(area);
+            Layout::vertical([Constraint::Percentage(40), Constraint::Percentage(60)]).areas(area);
         draw_battery(frame, battery, app);
         draw_power(frame, power, app);
         return;
     }
 
+    // Content-sized top cards, then a full-width thermal grid. The old 2x2
+    // split left large empty areas under the battery and the fans panel.
+    let top_h = if area.height >= 32 {
+        12
+    } else if area.height >= 24 {
+        10
+    } else {
+        8
+    }
+    .min(area.height.saturating_sub(6));
     let [top, bottom] =
-        Layout::vertical([Constraint::Percentage(46), Constraint::Percentage(54)]).areas(area);
-    let [battery, power] =
-        Layout::horizontal([Constraint::Percentage(40), Constraint::Percentage(60)]).areas(top);
+        Layout::vertical([Constraint::Length(top_h), Constraint::Min(0)]).areas(area);
+    let [battery, power, fans] = Layout::horizontal([
+        Constraint::Percentage(30),
+        Constraint::Percentage(42),
+        Constraint::Percentage(28),
+    ])
+    .areas(top);
     draw_battery(frame, battery, app);
     draw_power(frame, power, app);
-
-    let [temps, fans] =
-        Layout::horizontal([Constraint::Percentage(62), Constraint::Percentage(38)]).areas(bottom);
-    draw_temperatures(frame, temps, app);
     draw_fans(frame, fans, app);
+    draw_temperatures(frame, bottom, app);
 }
 
 fn draw_battery(frame: &mut Frame, area: Rect, app: &App) {
@@ -268,9 +279,52 @@ fn draw_power(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(Paragraph::new(lines), inner);
 }
 
+struct Sensor {
+    label: String,
+    rank: u8,
+    order: u32,
+    celsius: f32,
+}
+
+/// Turn raw PMU keys into names a human can understand while keeping the
+/// original key available in the dim suffix.
+fn sensor_info(raw: &str) -> (String, u8, u32) {
+    if raw == "CPU avg" {
+        return ("CPU average".into(), 0, 0);
+    }
+    if raw == "GPU avg" {
+        return ("GPU average".into(), 1, 0);
+    }
+    if let Some(rest) = raw.strip_prefix("PMU tdie") {
+        let order = rest.parse::<u32>().unwrap_or(0);
+        return (format!("SoC die {order}"), 4, order);
+    }
+    if let Some(rest) = raw.strip_prefix("PMU tdev") {
+        let order = rest.parse::<u32>().unwrap_or(0);
+        return (format!("SoC device {order}"), 5, order);
+    }
+    if let Some(rest) = raw.strip_prefix("PMU TP") {
+        if let Some(number) = rest.strip_suffix('s') {
+            let order = number.parse::<u32>().unwrap_or(0);
+            return (format!("CPU cluster {order}"), 2, order);
+        }
+        if let Some(number) = rest.strip_suffix('g') {
+            let order = number.parse::<u32>().unwrap_or(0);
+            return (format!("GPU cluster {order}"), 3, order);
+        }
+    }
+    if raw == "PMU tcal" {
+        return ("Calibration".into(), 6, 0);
+    }
+    if let Some(rest) = raw.strip_prefix("PMU ") {
+        return (format!("PMU {rest}"), 7, 0);
+    }
+    (raw.to_string(), 7, 0)
+}
+
 fn draw_temperatures(frame: &mut Frame, area: Rect, app: &App) {
     let theme = &app.theme;
-    let mut temps: Vec<(String, f32)> = app
+    let mut raw_temps: Vec<(String, f32)> = app
         .sys
         .temperatures
         .iter()
@@ -278,29 +332,40 @@ fn draw_temperatures(frame: &mut Frame, area: Rect, app: &App) {
         .collect();
     if let Some(power) = &app.power {
         for (label, value) in &power.temperatures {
-            if !temps.iter().any(|(existing, _)| existing == label) {
-                temps.push((label.clone(), *value as f32));
+            if !raw_temps.iter().any(|(existing, _)| existing == label) {
+                raw_temps.push((label.clone(), *value as f32));
             }
         }
     }
-    temps.sort_by(|a, b| b.1.total_cmp(&a.1));
 
-    let block = widgets::panel_badge(
-        theme,
-        "Thermal",
-        if temps.is_empty() {
-            "no sensors".to_string()
-        } else {
-            format!("{} sensors", temps.len())
-        },
-    );
+    let mut sensors: Vec<Sensor> = raw_temps
+        .into_iter()
+        .map(|(raw, celsius)| {
+            let (label, rank, order) = sensor_info(&raw);
+            Sensor {
+                label,
+                rank,
+                order,
+                celsius,
+            }
+        })
+        .collect();
+    sensors.sort_by(|a, b| (a.rank, a.order, &a.label).cmp(&(b.rank, b.order, &b.label)));
+
+    let badge = if sensors.is_empty() {
+        "no sensors".to_string()
+    } else {
+        let avg = sensors.iter().map(|s| s.celsius).sum::<f32>() / sensors.len() as f32;
+        format!("{} sensors · avg {avg:.1}°C", sensors.len())
+    };
+    let block = widgets::panel_badge(theme, "Thermal", badge);
     let inner = block.inner(area);
     frame.render_widget(block, area);
     if inner.height == 0 {
         return;
     }
 
-    if temps.is_empty() {
+    if sensors.is_empty() {
         frame.render_widget(
             Paragraph::new(vec![
                 Line::from(Span::styled(
@@ -309,11 +374,11 @@ fn draw_temperatures(frame: &mut Frame, area: Rect, app: &App) {
                 )),
                 Line::from(""),
                 Line::from(Span::styled(
-                    "On Apple Silicon, PMU sensors usually work",
+                    "On Apple Silicon, PMU sensors usually work without root;",
                     Style::default().fg(theme.dim),
                 )),
                 Line::from(Span::styled(
-                    "without root; if not, check the README.",
+                    "if not, the power sampler may not have started.",
                     Style::default().fg(theme.dim),
                 )),
             ]),
@@ -322,27 +387,97 @@ fn draw_temperatures(frame: &mut Frame, area: Rect, app: &App) {
         return;
     }
 
-    let bar_width = (inner.width as usize).saturating_sub(34).max(4);
-    let lines: Vec<Line> = temps
+    let (hottest, hottest_temp) = sensors
         .iter()
-        .take(inner.height as usize)
-        .map(|(label, celsius)| {
-            let color = widgets::temperature_color(theme, *celsius);
-            let ratio = ((*celsius as f64 - 20.0) / 80.0).clamp(0.0, 1.0);
-            let mut spans = vec![Span::styled(
-                format!("{} ", format::pad(label, 24)),
+        .max_by(|a, b| a.celsius.total_cmp(&b.celsius))
+        .map(|s| (s.label.clone(), s.celsius))
+        .unwrap_or_default();
+    let [summary_area, body] =
+        Layout::vertical([Constraint::Length(1), Constraint::Min(0)]).areas(inner);
+    frame.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled("Hottest ", Style::default().fg(theme.dim)),
+            Span::styled(hottest, Style::default().fg(theme.fg)),
+            Span::styled(
+                format!("  {hottest_temp:.1}°C"),
+                Style::default().fg(widgets::temperature_color(theme, hottest_temp)),
+            ),
+            Span::styled(
+                "  ·  grouped by CPU / GPU / SoC",
                 Style::default().fg(theme.dim),
-            )];
-            spans.extend(widgets::solid_bar(theme, ratio, bar_width, color));
-            spans.push(Span::raw(" "));
-            spans.push(Span::styled(
-                format!("{celsius:>5.1}°C"),
-                Style::default().fg(color).add_modifier(Modifier::BOLD),
-            ));
-            Line::from(spans)
-        })
-        .collect();
-    frame.render_widget(Paragraph::new(lines), inner);
+            ),
+        ])),
+        summary_area,
+    );
+    if body.height == 0 || body.width < 20 {
+        return;
+    }
+
+    let rows = body.height as usize;
+    let count = sensors.len();
+    let two_line = count <= rows && rows >= 6;
+    let columns = if two_line || count <= rows * 2 { 2 } else { 3 };
+    let per_col = count.div_ceil(columns);
+    let constraints: Vec<Constraint> = (0..columns).map(|_| Constraint::Fill(1)).collect();
+    let areas = Layout::horizontal(constraints).split(body);
+
+    let draw_column = |frame: &mut Frame, area: Rect, items: &[Sensor], two_line: bool| {
+        if area.height == 0 || area.width < 12 {
+            return;
+        }
+        let width = area.width as usize;
+        let name_w = width.saturating_sub(if two_line { 7 } else { 13 }).max(6);
+        let mut lines: Vec<Line> = Vec::new();
+        let max_items = if two_line {
+            (area.height as usize) / 2
+        } else {
+            area.height as usize
+        };
+        for sensor in items.iter().take(max_items) {
+            let color = widgets::temperature_color(theme, sensor.celsius);
+            let ratio = ((sensor.celsius as f64 - 20.0) / 80.0).clamp(0.0, 1.0);
+            let label = format::truncate(&sensor.label, name_w);
+            if two_line {
+                lines.push(Line::from(vec![
+                    Span::styled(format!("{label:<name_w$}"), Style::default().fg(theme.fg)),
+                    Span::styled(
+                        format!("{:>5.1}°C", sensor.celsius),
+                        Style::default().fg(color).add_modifier(Modifier::BOLD),
+                    ),
+                ]));
+                let mut bar = vec![Span::raw(" ")];
+                bar.extend(widgets::solid_bar(
+                    theme,
+                    ratio,
+                    width.saturating_sub(2).max(4),
+                    color,
+                ));
+                lines.push(Line::from(bar));
+            } else {
+                let bar_w = width.saturating_sub(name_w + 8).max(4);
+                let mut spans = vec![Span::styled(
+                    format!("{label:<name_w$}"),
+                    Style::default().fg(theme.fg),
+                )];
+                spans.extend(widgets::solid_bar(theme, ratio, bar_w, color));
+                spans.push(Span::styled(
+                    format!("{:>5.1}°C", sensor.celsius),
+                    Style::default().fg(color).add_modifier(Modifier::BOLD),
+                ));
+                lines.push(Line::from(spans));
+            }
+        }
+        frame.render_widget(Paragraph::new(lines), area);
+    };
+
+    for (index, area) in areas.iter().enumerate() {
+        let start = index * per_col;
+        if start >= count {
+            break;
+        }
+        let end = (start + per_col).min(count);
+        draw_column(frame, *area, &sensors[start..end], two_line);
+    }
 }
 
 fn draw_fans(frame: &mut Frame, area: Rect, app: &App) {
@@ -392,6 +527,15 @@ fn draw_fans(frame: &mut Frame, area: Rect, app: &App) {
         if let Some(active) = power.cpu_active_pct {
             lines.push(Line::from(""));
             lines.push(widgets::kv(theme, "CPU active", format!("{active:.1}%")));
+        }
+        if let Some(temp) = app
+            .sys
+            .temperatures
+            .iter()
+            .map(|t| t.celsius)
+            .max_by(f32::total_cmp)
+        {
+            lines.push(widgets::kv(theme, "Hottest", format!("{temp:.1}°C")));
         }
     } else {
         lines.push(Line::from(Span::styled(

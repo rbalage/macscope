@@ -20,7 +20,7 @@ A cél az volt, hogy ne egy „Linuxos” monitor legyen, hanem otthon érezze m
 - **Keycap footer** – billentyű-kapszulák, jobb oldalon téma és státusz.
 - **Zebra táblák, státusz-pillek, kék kiválasztás** – processzek, konténerek, szolgáltatások, portok.
 - **Színezett macOS log-sorok** – típus-badge (ERROR/FAULT/INFO/DEBUG), időbélyeg, process, üzenet.
-- **9 téma** – `T` billentyűvel azonnal váltható; a startup téma a configban állítható.
+- **15 téma** – `T` megnyitja a témaválasztót, a nyilakkal azonnal előnézhető; a startup téma a configban állítható.
 
 ## Mit tud?
 

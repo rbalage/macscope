@@ -31,7 +31,7 @@ macOS is not Linux: there is no `/proc`, GPU power is hidden behind private fram
 - **Rootless power metrics** — CPU / GPU / ANE watts, frequencies, fans and temperatures via [macmon](https://github.com/vladkens/macmon) (IOReport + SMC + IOHID).
 - **Macmon-style history bars** — one solid column per sample, fixed axes and softened colors that blend into the chart surface. No noisy grids, no flicker.
 - **Nine panels in one window** — dashboard, processes, GPU/ANE, sensors, Docker, services, ports, logs and files.
-- **A proper Mac look** — macOS Sonoma palette, SF system colors, traffic-light header, segmented tabs, keycap footer and nine themes.
+- **A proper Mac look** — macOS Sonoma palette, SF system colors, traffic-light header, segmented tabs, keycap footer and fifteen themes.
 - **Keyboard-first** — everything is one key away. `?` opens the full cheat sheet.
 - **Small and fast** — a single ~3 MB binary, ~0.4% idle CPU and ~21 MB RSS.
 
@@ -40,6 +40,10 @@ macOS is not Linux: there is no `/proc`, GPU power is hidden behind private fram
 | Dashboard | Processes |
 |:--:|:--:|
 | [<img src="docs/assets/dashboard.png" alt="Dashboard">](docs/assets/dashboard.png) | [<img src="docs/assets/processes.png" alt="Processes">](docs/assets/processes.png) |
+
+| Sensors | GPU / ANE |
+|:--:|:--:|
+| [<img src="docs/assets/sensors.png" alt="Sensors">](docs/assets/sensors.png) | [<img src="docs/assets/gpu.png" alt="GPU / ANE">](docs/assets/gpu.png) |
 
 | Rootless power | CPU history |
 |:--:|:--:|
@@ -99,7 +103,8 @@ GPU utilization and VRAM still come from `ioreg`, battery state from `pmset`, an
 |---|---|
 | `1`–`9`, `Tab`, `Shift+Tab` | switch panels |
 | `?` | help |
-| `T` | cycle themes |
+| `T` | theme picker (15 palettes) |
+| `-` / `+` | faster / slower refresh |
 | `B` | cycle chart background (`panel` / `terminal` / `subtle` / `dark`) |
 | `p` / `R` | pause / refresh now |
 | `q` / `Ctrl+C` | quit |
@@ -149,7 +154,7 @@ src/
 ├── collectors/   system, gpu, power (macmon), battery, docker, services, ports, logs, files
 ├── ui/           graph (bar charts), widgets, nine panels, modals
 ├── app.rs        state, keybindings, histories
-├── theme.rs      nine palettes + chart backgrounds
+├── theme.rs      fifteen palettes + chart backgrounds
 └── workers.rs    background samplers
 ```
 

@@ -55,7 +55,15 @@ impl Widget for BarGraph<'_> {
             let ratio = value as f32 / max as f32;
             let base = Theme::mix(self.low, self.high, 0.10 + ratio * 0.30);
             let color = Theme::fade(base, self.bg, 0.64);
-            draw_up(buf, area.x + x as u16, area.y, area.height, level, color);
+            draw_up(
+                buf,
+                area.x + x as u16,
+                area.y,
+                area.height,
+                level,
+                color,
+                self.bg,
+            );
         }
     }
 }
@@ -115,7 +123,15 @@ impl Widget for DualBarGraph<'_> {
                     ratio * 0.5,
                 );
                 let color = Theme::fade(base, self.bg, 0.64);
-                draw_up(buf, area.x + x as u16, area.y, upper_h, upper_level, color);
+                draw_up(
+                    buf,
+                    area.x + x as u16,
+                    area.y,
+                    upper_h,
+                    upper_level,
+                    color,
+                    self.bg,
+                );
             }
 
             let lower_value = sample(self.lower, x, width);
@@ -135,6 +151,7 @@ impl Widget for DualBarGraph<'_> {
                     lower_h,
                     lower_level,
                     color,
+                    self.bg,
                 );
             }
         }
@@ -160,34 +177,74 @@ fn bar_level(value: u64, max: u64, levels: u64) -> u64 {
     level.min(u128::from(levels)) as u64
 }
 
-/// Draw a bar growing up from the bottom of `top..top + height`.
-fn draw_up(buf: &mut Buffer, x: u16, top: u16, height: u16, mut level: u64, color: Color) {
+/// Draw a bar growing up from the bottom of `top..top + height`. Full cells
+/// use the left seven-eighths block, leaving a 1/8-cell separator on the right
+/// whose background fades out from the top of the bar to its baseline.
+fn draw_up(
+    buf: &mut Buffer,
+    x: u16,
+    top: u16,
+    height: u16,
+    mut level: u64,
+    color: Color,
+    bg: Color,
+) {
+    let filled_rows = level.div_ceil(BAR_LEVELS) as u16;
+    let bar_top = top + height.saturating_sub(filled_rows);
+    let partial = !level.is_multiple_of(BAR_LEVELS);
+    let first_full = bar_top + u16::from(partial);
+    let baseline = (top + height).saturating_sub(1);
+
     for y in (top..top + height).rev() {
         if level == 0 {
             break;
         }
         let eighths = level.min(BAR_LEVELS) as usize;
-        set_cell(buf, x, y, BAR_CHARS[eighths - 1], color);
+        if eighths == BAR_LEVELS as usize {
+            let t = if baseline <= first_full {
+                0.0
+            } else {
+                y.saturating_sub(first_full) as f32 / (baseline - first_full) as f32
+            };
+            set_cell(buf, x, y, '▉', color, separator(color, t));
+        } else {
+            set_cell(buf, x, y, BAR_CHARS[eighths - 1], color, bg);
+        }
         level -= eighths as u64;
     }
 }
 
 /// Draw a bar hanging down from the top of `top..top + height`. The lowest
 /// cell uses the upper block glyphs, because the filled part touches the top.
-fn draw_down(buf: &mut Buffer, x: u16, top: u16, height: u16, mut level: u64, color: Color) {
+/// The separator fades from the baseline down to the bar's bottom.
+fn draw_down(buf: &mut Buffer, x: u16, top: u16, height: u16, level: u64, color: Color, bg: Color) {
+    let filled_rows = level.div_ceil(BAR_LEVELS) as u16;
+    let partial = !level.is_multiple_of(BAR_LEVELS);
+    let last_full = top + filled_rows.saturating_sub(1 + u16::from(partial));
+    let mut remaining = level;
+
     for y in top..top + height {
-        if level == 0 {
+        if remaining == 0 {
             break;
         }
-        let eighths = level.min(BAR_LEVELS) as usize;
-        let symbol = if eighths == BAR_LEVELS as usize {
-            '█'
+        let eighths = remaining.min(BAR_LEVELS) as usize;
+        if eighths == BAR_LEVELS as usize {
+            let t = if last_full <= top {
+                0.0
+            } else {
+                (y - top) as f32 / (last_full - top) as f32
+            };
+            set_cell(buf, x, y, '▉', color, separator(color, t));
         } else {
-            upper_bar_symbol(eighths)
-        };
-        set_cell(buf, x, y, symbol, color);
-        level -= eighths as u64;
+            set_cell(buf, x, y, upper_bar_symbol(eighths), color, bg);
+        }
+        remaining -= eighths as u64;
     }
+}
+
+fn separator(color: Color, t: f32) -> Color {
+    let dark = Theme::mix(color, Color::Rgb(255, 255, 255), 0.16);
+    Theme::mix(dark, color, t.clamp(0.0, 1.0))
 }
 
 fn upper_bar_symbol(eighths: usize) -> char {
@@ -199,11 +256,11 @@ fn upper_bar_symbol(eighths: usize) -> char {
     }
 }
 
-fn set_cell(buf: &mut Buffer, x: u16, y: u16, symbol: char, color: Color) {
+fn set_cell(buf: &mut Buffer, x: u16, y: u16, symbol: char, fg: Color, bg: Color) {
     if let Some(cell) = buf.cell_mut(Position::new(x, y)) {
         let mut tmp = [0u8; 4];
         cell.set_symbol(symbol.encode_utf8(&mut tmp));
-        let style = cell.style().fg(color);
+        let style = cell.style().fg(fg).bg(bg);
         cell.set_style(style);
     }
 }
@@ -290,7 +347,7 @@ mod tests {
             })
             .unwrap();
         let rendered = rows(terminal.backend().buffer());
-        assert_eq!(rendered, [" █   ", " ██ ▄"]);
+        assert_eq!(rendered, [" ▉   ", " ▉▉ ▄"]);
     }
 
     #[test]
@@ -341,7 +398,7 @@ mod tests {
             })
             .unwrap();
         let rendered = rows(terminal.backend().buffer());
-        assert_eq!(rendered, ["  █ ", "  ██", "  ██", "   █"]);
+        assert_eq!(rendered, ["  ▉ ", "  ▉▉", "  ▉▉", "   ▉"]);
     }
 
     #[test]

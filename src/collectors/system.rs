@@ -376,6 +376,31 @@ impl SystemData {
         }
     }
 
+    /// Non-overlapping memory view: `used` is app + wired + compressed, so
+    /// available is simply total - used (cached files, free and reclaimable
+    /// pages). sysinfo's `available` counts active pages too, which overlaps
+    /// `used` and made used + available exceed the installed memory.
+    pub fn mem_available_effective(&self) -> u64 {
+        self.mem.total.saturating_sub(self.mem.used)
+    }
+
+    /// App memory (anonymous pages), clamped to the used total.
+    pub fn mem_app(&self) -> u64 {
+        self.mem.anonymous.min(self.mem.used)
+    }
+
+    /// File-backed cache, which macOS can reclaim.
+    pub fn mem_cached(&self) -> u64 {
+        self.mem.file_backed.min(self.mem_available_effective())
+    }
+
+    /// Reclaimable pages not classified as file-backed cache or free.
+    pub fn mem_other(&self) -> u64 {
+        self.mem_available_effective()
+            .saturating_sub(self.mem_cached())
+            .saturating_sub(self.mem.free)
+    }
+
     pub fn mem_pressure_label(&self) -> (&'static str, u8) {
         match self.mem.pressure {
             2 => ("Warning", 2),

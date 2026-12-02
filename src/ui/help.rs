@@ -22,6 +22,7 @@ pub fn draw_overlays(frame: &mut Frame, area: Rect, app: &App) {
             Modal::ProcessDetail(process) => draw_process_detail(frame, area, app, process),
             Modal::ContainerDetail(container) => draw_container_detail(frame, area, app, container),
             Modal::ServiceDetail(service) => draw_service_detail(frame, area, app, service),
+            Modal::ThemePicker { selected } => draw_theme_picker(frame, area, app, *selected),
             Modal::Confirm {
                 title,
                 message,
@@ -95,7 +96,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         Paragraph::new(vec![
             Line::from(brand),
             Line::from(Span::styled(
-                "T cycles the theme on every panel · ? always brings you back here",
+                "T opens the theme picker · ? always brings you back here",
                 Style::default().fg(theme.dim),
             )),
         ]),
@@ -110,7 +111,8 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         section(theme, "GLOBAL"),
         key(theme, "1-9 / Tab", "switch tabs"),
         key(theme, "p / R", "pause / refresh now"),
-        key(theme, "T", "cycle theme (Sonoma, Sequoia, …)"),
+        key(theme, "- / +", "faster / slower refresh"),
+        key(theme, "T", "theme picker (15 palettes)"),
         key(
             theme,
             "B",
@@ -164,7 +166,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
     frame.render_widget(Paragraph::new(Text::from(right_lines)), right);
 
     let mut theme_line = vec![Span::styled("THEMES  ", Style::default().fg(theme.dim))];
-    for name in Theme::NAMES {
+    for name in Theme::NAMES.iter().take(7) {
         let accent = Theme::by_name(name).accent;
         let active = *name == theme.name;
         theme_line.push(Span::styled(
@@ -186,6 +188,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
                 }),
         ));
     }
+    theme_line.push(Span::styled("…  ", Style::default().fg(theme.dim)));
     frame.render_widget(
         Paragraph::new(vec![
             Line::from(theme_line),
@@ -238,6 +241,7 @@ fn draw_help_compact(frame: &mut Frame, area: Rect, app: &App) {
         section(theme, "GENERAL"),
         key("1-9/Tab", "tabs · p pause · T theme · q quit"),
         key("R", "refresh · ? help"),
+        key("- / +", "refresh interval"),
         key("B", "chart background: panel/terminal/subtle/dark"),
         section(theme, "PANELS"),
         key("↑↓ Enter", "select / details · K kill · s/o sort"),
@@ -259,7 +263,7 @@ fn draw_help_compact(frame: &mut Frame, area: Rect, app: &App) {
                 "T",
                 Style::default().fg(theme.warn).add_modifier(Modifier::BOLD),
             ),
-            Span::styled(" next · ", Style::default().fg(theme.dim)),
+            Span::styled(" themes · ", Style::default().fg(theme.dim)),
             Span::styled(
                 "Esc",
                 Style::default().fg(theme.warn).add_modifier(Modifier::BOLD),
@@ -267,6 +271,97 @@ fn draw_help_compact(frame: &mut Frame, area: Rect, app: &App) {
             Span::styled(" close", Style::default().fg(theme.dim)),
         ])),
         footer,
+    );
+}
+
+fn draw_theme_picker(frame: &mut Frame, area: Rect, app: &App, selected: usize) {
+    let theme = &app.theme;
+    let count = Theme::NAMES.len();
+    let rows = count.div_ceil(2) as u16;
+    let width = 66u16.min(area.width.saturating_sub(4));
+    let height = (rows + 5).min(area.height.saturating_sub(4)).max(8);
+    let rect = Rect {
+        x: area.x + area.width.saturating_sub(width) / 2,
+        y: area.y + area.height.saturating_sub(height) / 2,
+        width,
+        height,
+    };
+    frame.render_widget(Clear, rect);
+    let block = widgets::panel(theme, "Themes · ↑↓ preview · Enter close");
+    let inner = block.inner(rect);
+    frame.render_widget(block, rect);
+    if inner.height < 5 {
+        return;
+    }
+
+    let [list_area, preview_area] =
+        Layout::vertical([Constraint::Min(0), Constraint::Length(2)]).areas(inner);
+    let [left, right] =
+        Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
+            .areas(list_area);
+    let split = count.div_ceil(2);
+
+    let mut left_lines: Vec<Line> = Vec::new();
+    let mut right_lines: Vec<Line> = Vec::new();
+    for (index, name) in Theme::NAMES.iter().enumerate() {
+        let palette = Theme::by_name(name);
+        let is_selected = index == selected;
+        let marker = if is_selected { "▶ " } else { "  " };
+        let style = if is_selected {
+            Style::default()
+                .fg(palette.accent)
+                .add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().fg(theme.fg)
+        };
+        let line = Line::from(vec![
+            Span::styled(marker, Style::default().fg(palette.accent)),
+            Span::styled("■ ", Style::default().fg(palette.accent)),
+            Span::styled(format!("{name:<17}"), style),
+            Span::styled(
+                if *name == theme.name { "●" } else { " " },
+                Style::default().fg(palette.ok),
+            ),
+        ]);
+        if index < split {
+            left_lines.push(line);
+        } else {
+            right_lines.push(line);
+        }
+    }
+    frame.render_widget(Paragraph::new(left_lines), left);
+    frame.render_widget(Paragraph::new(right_lines), right);
+
+    let mut preview = vec![
+        Span::styled("Preview  ", Style::default().fg(theme.dim)),
+        Span::styled(
+            theme.name.to_string(),
+            Style::default()
+                .fg(theme.accent)
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::raw("  "),
+    ];
+    for color in [
+        theme.accent,
+        theme.cpu,
+        theme.mem,
+        theme.gpu,
+        theme.disk,
+        theme.net_rx,
+        theme.ane,
+    ] {
+        preview.push(Span::styled("■ ", Style::default().fg(color)));
+    }
+    frame.render_widget(
+        Paragraph::new(vec![
+            Line::from(preview),
+            Line::from(Span::styled(
+                "↑↓ preview instantly · Enter/Esc keep this theme",
+                Style::default().fg(theme.dim),
+            )),
+        ]),
+        preview_area,
     );
 }
 

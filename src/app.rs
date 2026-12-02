@@ -2,14 +2,14 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::mpsc::Sender;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::widgets::TableState;
 
 use crate::collectors::battery::{self, BatteryData};
 use crate::collectors::docker::{self, Container, DockerAction, DockerData};
-use crate::collectors::files::FilesData;
+use crate::collectors::files::{self, FilesData};
 use crate::collectors::gpu::{self, GpuData};
 use crate::collectors::logs::{self, LogConfig, LogLevel, LogLine};
 use crate::collectors::ports::PortsData;
@@ -18,6 +18,7 @@ use crate::collectors::services::{LaunchdService, ServicesData};
 use crate::collectors::system::{ProcRow, SystemCollector, SystemData};
 use crate::config::Config;
 use crate::event::AppEvent;
+use crate::format;
 use crate::theme::{ChartBackground, Theme};
 use crate::workers;
 
@@ -249,6 +250,9 @@ pub enum Modal {
     ProcessDetail(ProcRow),
     ContainerDetail(Container),
     ServiceDetail(LaunchdService),
+    ThemePicker {
+        selected: usize,
+    },
     Confirm {
         title: String,
         message: String,
@@ -303,6 +307,7 @@ pub struct App {
 
     tx: Sender<AppEvent>,
     system_collector: SystemCollector,
+    files_cache: files::FilesCache,
 }
 
 impl App {
@@ -321,6 +326,7 @@ impl App {
             expand_path(&config.files_root)
         };
 
+        let files_cache = files::load_cache();
         let mut app = Self {
             running: true,
             tab: Tab::Dashboard,
@@ -333,7 +339,7 @@ impl App {
             gpu,
             battery,
             power: None,
-            power_status: "rootless sampler indul…".into(),
+            power_status: "starting rootless sampler…".into(),
             power_error: false,
             power_sampler: None,
             docker: DockerData::default(),
@@ -387,6 +393,7 @@ impl App {
             status: None,
             tx: tx.clone(),
             system_collector,
+            files_cache,
         };
 
         app.push_histories();
@@ -466,6 +473,20 @@ impl App {
             }
             AppEvent::Files(data) => {
                 if data.generation == self.files.generation {
+                    let key = data.root.clone();
+                    let scanned_at = SystemTime::now()
+                        .duration_since(UNIX_EPOCH)
+                        .map(|d| d.as_secs())
+                        .unwrap_or(0);
+                    self.files_cache.insert(
+                        key,
+                        files::CachedScan {
+                            data: (*data).clone(),
+                            scanned_at,
+                        },
+                    );
+                    let cache = self.files_cache.clone();
+                    std::thread::spawn(move || files::save_cache(&cache));
                     self.files.scanning = false;
                     self.files.data = *data;
                     self.files.table.select(Some(0));
@@ -539,7 +560,7 @@ impl App {
                 return;
             }
             KeyCode::Char('T') => {
-                self.cycle_theme();
+                self.open_theme_picker();
                 return;
             }
             KeyCode::Char('B') => {
@@ -563,6 +584,14 @@ impl App {
                 self.last_refresh = Instant::now() - Duration::from_secs(60);
                 self.tick();
                 self.set_status("refreshed".into());
+                return;
+            }
+            KeyCode::Char('+') | KeyCode::Char('=') => {
+                self.set_refresh(self.refresh_ms.saturating_add(250).min(5000));
+                return;
+            }
+            KeyCode::Char('-') | KeyCode::Char('_') => {
+                self.set_refresh(self.refresh_ms.saturating_sub(250).max(250));
                 return;
             }
             KeyCode::Esc => {
@@ -887,6 +916,26 @@ impl App {
                     return;
                 }
             }
+            Modal::ThemePicker { selected } => match key.code {
+                KeyCode::Up | KeyCode::Char('k') => {
+                    *selected = selected.saturating_sub(1);
+                    self.apply_theme(*selected);
+                }
+                KeyCode::Down | KeyCode::Char('j') => {
+                    *selected = (*selected + 1).min(Theme::NAMES.len() - 1);
+                    self.apply_theme(*selected);
+                }
+                KeyCode::Home => {
+                    *selected = 0;
+                    self.apply_theme(0);
+                }
+                KeyCode::End => {
+                    *selected = Theme::NAMES.len() - 1;
+                    self.apply_theme(*selected);
+                }
+                KeyCode::Enter | KeyCode::Esc | KeyCode::Char('q') => return,
+                _ => {}
+            },
             Modal::Confirm { action, .. } => match key.code {
                 KeyCode::Char('y') | KeyCode::Char('Y') => {
                     self.execute_confirm(action.clone());
@@ -1094,6 +1143,20 @@ impl App {
         self.files.scanning = true;
         self.files.has_scanned = true;
         self.files.data.error = None;
+        let key = self.files.root.display().to_string();
+        self.files.data.root = key.clone();
+
+        if let Some(cached) = self.files_cache.get(&key).cloned() {
+            let mut data = cached.data;
+            data.generation = self.files.generation;
+            data.error = None;
+            self.files.data = data;
+            self.files.table.select(Some(0));
+        } else {
+            self.files.data.entries.clear();
+            self.files.data.total_bytes = 0;
+        }
+
         let pid_slot = Arc::new(AtomicI32::new(0));
         self.files.scan_pid = Arc::clone(&pid_slot);
         workers::spawn_file_scan(
@@ -1163,14 +1226,18 @@ impl App {
         self.power_sampler = None;
     }
 
-    fn cycle_theme(&mut self) {
-        let index = Theme::NAMES
+    fn open_theme_picker(&mut self) {
+        let selected = Theme::NAMES
             .iter()
             .position(|name| *name == self.theme.name)
             .unwrap_or(0);
-        let next = Theme::NAMES[(index + 1) % Theme::NAMES.len()];
-        self.theme = Theme::by_name(next);
-        self.set_status(format!("theme: {next}  (T cycles)"));
+        self.modal = Some(Modal::ThemePicker { selected });
+    }
+
+    fn apply_theme(&mut self, index: usize) {
+        if let Some(name) = Theme::NAMES.get(index) {
+            self.theme = Theme::by_name(name);
+        }
     }
 
     pub fn chart_bg_color(&self, theme: &Theme) -> ratatui::style::Color {
@@ -1186,6 +1253,11 @@ impl App {
         } else {
             bg
         }
+    }
+
+    fn set_refresh(&mut self, ms: u64) {
+        self.refresh_ms = ms;
+        self.set_status(format!("refresh: {}", format::refresh_interval(ms)));
     }
 
     pub fn set_status(&mut self, message: String) {

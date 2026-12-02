@@ -43,13 +43,36 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
         return;
     }
 
+    let top_h = if area.height >= 34 { 12 } else { 10 }.min(area.height / 2);
+    let [top, bottom] =
+        Layout::vertical([Constraint::Length(top_h), Constraint::Min(0)]).areas(area);
     let [left, right] =
-        Layout::horizontal([Constraint::Percentage(56), Constraint::Percentage(44)]).areas(area);
-    draw_utilization(frame, left, app);
+        Layout::horizontal([Constraint::Percentage(48), Constraint::Percentage(52)]).areas(top);
+    draw_stats(frame, left, app);
     draw_power(frame, right, app);
+
+    if bottom.height >= 8 {
+        let [util, power] =
+            Layout::vertical([Constraint::Percentage(50), Constraint::Percentage(50)])
+                .areas(bottom);
+        draw_util_history(frame, util, app);
+        draw_power_history(frame, power, app);
+    }
 }
 
-fn draw_utilization(frame: &mut Frame, area: Rect, app: &App) {
+fn gpu_axis_max(history_max: u64) -> u64 {
+    if history_max <= 10 {
+        10
+    } else if history_max <= 25 {
+        25
+    } else if history_max <= 50 {
+        50
+    } else {
+        100
+    }
+}
+
+fn draw_stats(frame: &mut Frame, area: Rect, app: &App) {
     let theme = &app.theme;
     let gpu = &app.gpu;
     let block = widgets::panel_badge(theme, "GPU", format!("{} · {} cores", gpu.name, gpu.cores));
@@ -64,10 +87,10 @@ fn draw_utilization(frame: &mut Frame, area: Rect, app: &App) {
         ("active", theme.gpu)
     };
     let bar_width = (inner.width as usize).saturating_sub(19).max(4);
-    let lines = vec![
+    let mut lines = vec![
         Line::from(vec![
             Span::styled(
-                format!("{:>5.0}%", gpu.device_util),
+                format!("{:>5.1}%", gpu.device_util),
                 Style::default()
                     .fg(widgets::value_color(theme, gpu.device_util as f64))
                     .add_modifier(Modifier::BOLD),
@@ -102,45 +125,105 @@ fn draw_utilization(frame: &mut Frame, area: Rect, app: &App) {
             theme.gpu,
             theme.ane,
         ),
-        Line::from(""),
-        widgets::kv(
-            theme,
-            "VRAM",
-            format!(
-                "{} / {}",
-                format::bytes(gpu.mem_in_use),
-                format::bytes(gpu.mem_allocated)
-            ),
-        ),
     ];
 
-    let graph_height = inner.height.saturating_sub(lines.len() as u16 + 1).max(2);
-    if graph_height >= 2 {
-        let [text_area, graph_area] =
-            Layout::vertical([Constraint::Min(0), Constraint::Length(graph_height)]).areas(inner);
-        frame.render_widget(Paragraph::new(lines), text_area);
-        let plot = widgets::chart_surface(
-            frame,
-            graph_area,
-            theme,
-            app.chart_bg_color(theme),
-            "100%",
-            "50%",
-            "0%",
-        );
-        frame.render_widget(
-            BarGraph::new(
-                app.gpu_hist.as_slice(),
-                100,
-                theme.gpu,
-                theme.ane,
-                app.chart_fade_bg(theme),
-            ),
-            plot,
-        );
+    let ratio = if gpu.mem_allocated > 0 {
+        gpu.mem_in_use as f64 / gpu.mem_allocated as f64
     } else {
-        frame.render_widget(Paragraph::new(lines), inner);
+        0.0
+    };
+    lines.push(widgets::gradient_meter(
+        theme,
+        "VRAM",
+        &format!("{:.0}%", ratio * 100.0),
+        ratio,
+        bar_width,
+        theme.gpu,
+        theme.ane,
+    ));
+    lines.push(widgets::kv(
+        theme,
+        "In use",
+        format!(
+            "{} / {}",
+            format::bytes(gpu.mem_in_use),
+            format::bytes(gpu.mem_allocated)
+        ),
+    ));
+    lines.push(widgets::kv(theme, "Metal", gpu.metal.clone()));
+    if let Some(temp) = app.power.as_ref().and_then(|power| {
+        power
+            .temperatures
+            .iter()
+            .find(|(label, _)| label.eq_ignore_ascii_case("GPU avg"))
+            .map(|(_, value)| *value)
+    }) {
+        lines.push(widgets::kv(theme, "GPU temp", format!("{temp:.1}°C")));
     }
+    frame.render_widget(
+        Paragraph::new(lines).wrap(ratatui::widgets::Wrap { trim: true }),
+        inner,
+    );
+}
+
+fn draw_util_history(frame: &mut Frame, area: Rect, app: &App) {
+    let theme = &app.theme;
+    let max = gpu_axis_max(app.gpu_hist.max());
+    let block = widgets::panel_badge(theme, "GPU utilization history", format!("0–{max}%"));
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    if inner.height < 3 || inner.width < 24 {
+        return;
+    }
+    let plot = widgets::chart_surface(
+        frame,
+        inner,
+        theme,
+        app.chart_bg_color(theme),
+        format!("{max}%"),
+        format!("{}%", max / 2),
+        "0%",
+    );
+    frame.render_widget(
+        BarGraph::new(
+            app.gpu_hist.as_slice(),
+            max,
+            theme.gpu,
+            theme.ane,
+            app.chart_fade_bg(theme),
+        ),
+        plot,
+    );
+}
+
+fn draw_power_history(frame: &mut Frame, area: Rect, app: &App) {
+    let theme = &app.theme;
+    let max = widgets::nice_max(app.power_hist.max()).max(1000);
+    let block = widgets::panel_badge(theme, "Power history", "rootless · W");
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    if inner.height < 3 || inner.width < 24 {
+        return;
+    }
+    let plot = widgets::chart_surface(
+        frame,
+        inner,
+        theme,
+        app.chart_bg_color(theme),
+        format!("{:.1} W", max as f64 / 1000.0),
+        format!("{:.1} W", max as f64 / 2000.0),
+        "0",
+    );
+    frame.render_widget(
+        BarGraph::new(
+            app.power_hist.as_slice(),
+            max,
+            theme.disk,
+            theme.warn,
+            app.chart_fade_bg(theme),
+        ),
+        plot,
+    );
 }
 
 fn draw_power(frame: &mut Frame, area: Rect, app: &App) {
@@ -229,11 +312,13 @@ fn draw_power(frame: &mut Frame, area: Rect, app: &App) {
             "ANE freq",
             format!("{:.0} MHz", power.ane_freq_mhz.unwrap_or(0.0)),
         ));
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            "Power and ANE data come from the rootless macmon sampler.",
-            Style::default().fg(theme.dim),
-        )));
+        if inner.height as usize > lines.len() + 1 {
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(
+                "Power and ANE data come from the rootless macmon sampler.",
+                Style::default().fg(theme.dim),
+            )));
+        }
     } else {
         lines.push(Line::from(Span::styled(
             "Rootless power sampler unavailable.",
@@ -278,5 +363,8 @@ fn draw_power(frame: &mut Frame, area: Rect, app: &App) {
         lines.push(widgets::kv(theme, "Status", app.power_status.clone()));
     }
 
-    frame.render_widget(Paragraph::new(lines), inner);
+    frame.render_widget(
+        Paragraph::new(lines).wrap(ratatui::widgets::Wrap { trim: true }),
+        inner,
+    );
 }

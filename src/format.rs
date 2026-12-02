@@ -22,6 +22,16 @@ pub fn rate(bytes_per_sec: f64) -> String {
     format!("{}/s", bytes(bytes_per_sec.max(0.0) as u64))
 }
 
+/// Refresh interval, e.g. "250ms", "1s", "1.25s".
+pub fn refresh_interval(ms: u64) -> String {
+    if ms < 1000 {
+        format!("{ms}ms")
+    } else {
+        let secs = format!("{:.2}", ms as f64 / 1000.0);
+        format!("{}s", secs.trim_end_matches('0').trim_end_matches('.'))
+    }
+}
+
 /// Duration in seconds -> "3d 4h 12m".
 pub fn duration(secs: u64) -> String {
     let days = secs / 86_400;
@@ -87,6 +97,14 @@ pub fn datetime_from_unix(ts: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refresh_intervals() {
+        assert_eq!(refresh_interval(250), "250ms");
+        assert_eq!(refresh_interval(1000), "1s");
+        assert_eq!(refresh_interval(1250), "1.25s");
+        assert_eq!(refresh_interval(5000), "5s");
+    }
 
     #[test]
     fn byte_units() {
