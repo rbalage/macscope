@@ -41,7 +41,8 @@ A TUI 80×24 alatt nem indul el; 120×42 felett mutat mindent egyszerre. A layou
 ## Telepítés
 
 ```bash
-cd ~/CODE/macscope
+git clone https://github.com/rbalage/macscope.git
+cd macscope
 cargo build --release
 ./target/release/macscope
 
