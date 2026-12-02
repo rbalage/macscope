@@ -40,7 +40,7 @@ pub fn sample() -> DockerData {
         Ok(output) => output,
         Err(err) => {
             return DockerData {
-                error: Some(format!("docker CLI nem található: {err}")),
+                error: Some(format!("docker CLI not found: {err}")),
                 ..Default::default()
             };
         }
@@ -50,7 +50,7 @@ pub fn sample() -> DockerData {
         let stderr = String::from_utf8_lossy(&ps.stderr).trim().to_string();
         return DockerData {
             error: Some(if stderr.is_empty() {
-                "docker daemon nem elérhető".into()
+                "docker daemon unavailable".into()
             } else {
                 stderr
             }),

@@ -37,7 +37,7 @@ fn draw_brew(frame: &mut Frame, area: Rect, app: &App) {
     if let Some(error) = &app.services.brew_error {
         frame.render_widget(
             Paragraph::new(Span::styled(
-                format!("brew services hiba: {error}"),
+                format!("brew services error: {error}"),
                 Style::default().fg(theme.dim),
             )),
             inner,
@@ -135,7 +135,7 @@ fn draw_launchd(frame: &mut Frame, area: Rect, app: &mut App) {
     if let Some(error) = &app.services.launchd_error {
         frame.render_widget(
             Paragraph::new(Span::styled(
-                format!("launchctl hiba: {error}"),
+                format!("launchctl error: {error}"),
                 Style::default().fg(theme.crit),
             )),
             inner,

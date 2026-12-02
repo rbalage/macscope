@@ -62,7 +62,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
     let theme = &app.theme;
     let rect = widgets::centered(area, 92, 90);
     frame.render_widget(Clear, rect);
-    let block = widgets::panel(theme, "Help · ? / Esc bezárás");
+    let block = widgets::panel(theme, "Help · ? / Esc close");
     let inner = block.inner(rect);
     frame.render_widget(block, rect);
     if inner.height < 8 {
@@ -95,7 +95,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         Paragraph::new(vec![
             Line::from(brand),
             Line::from(Span::styled(
-                "T abszolút minden panelen témát vált · ? mindig ide hoz vissza",
+                "T cycles the theme on every panel · ? always brings you back here",
                 Style::default().fg(theme.dim),
             )),
         ]),
@@ -108,50 +108,54 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
 
     let left_lines = vec![
         section(theme, "GLOBAL"),
-        key(theme, "1-9 / Tab", "tab váltás"),
-        key(theme, "p / R", "pause / azonnali frissítés"),
-        key(theme, "T", "téma váltás (Sonoma, Sequoia, …)"),
-        key(theme, "B", "chart háttér: panel / terminal / subtle / dark"),
-        key(theme, "? / q", "help / kilépés"),
+        key(theme, "1-9 / Tab", "switch tabs"),
+        key(theme, "p / R", "pause / refresh now"),
+        key(theme, "T", "cycle theme (Sonoma, Sequoia, …)"),
+        key(
+            theme,
+            "B",
+            "chart background: panel / terminal / subtle / dark",
+        ),
+        key(theme, "? / q", "help / quit"),
         Line::from(""),
         section(theme, "PROCESSES"),
-        key(theme, "↑↓ / j k", "kiválasztás"),
-        key(theme, "Enter", "processz részletek"),
-        key(theme, "s / o", "rendezés / irány"),
-        key(theme, "/ vagy f", "szűrő"),
-        key(theme, "x", "szűrő törlése"),
+        key(theme, "↑↓ / j k", "select"),
+        key(theme, "Enter", "process details"),
+        key(theme, "s / o", "sort / order"),
+        key(theme, "/ or f", "filter"),
+        key(theme, "x", "clear filter"),
         key(theme, "K", "kill (y = TERM, x = KILL)"),
         Line::from(""),
         section(theme, "DOCKER"),
-        key(theme, "↑↓ / Enter", "kiválasztás / részletek"),
+        key(theme, "↑↓ / Enter", "select / details"),
         key(theme, "s t r d", "start / stop / restart / delete"),
     ];
 
     let right_lines = vec![
         section(theme, "SERVICES"),
-        key(theme, "↑↓ / Enter", "kiválasztás / részletek"),
-        key(theme, "/ / a", "szűrő / Apple szolgáltatások"),
+        key(theme, "↑↓ / Enter", "select / details"),
+        key(theme, "/ / a", "filter / Apple services"),
         Line::from(""),
         section(theme, "PORTS"),
-        key(theme, "↑↓", "kiválasztás"),
-        key(theme, "/ / t", "szűrő / TCP-UDP"),
+        key(theme, "↑↓", "select"),
+        key(theme, "/ / t", "filter / TCP-UDP"),
         key(theme, "K", "process kill"),
         Line::from(""),
         section(theme, "LOGS"),
         key(theme, "space", "pause / follow"),
-        key(theme, "l / c", "szint / törlés"),
-        key(theme, "f", "predicate szerkesztése"),
+        key(theme, "l / c", "level / clear"),
+        key(theme, "f", "edit predicate"),
         key(theme, "j k / G", "scroll / follow"),
         Line::from(""),
         section(theme, "FILES"),
-        key(theme, "↑↓ / Enter", "kiválasztás / belépés"),
-        key(theme, "⌫ / d", "szülő könyvtár / útvonal"),
-        key(theme, "r", "újraszkennelés (du)"),
+        key(theme, "↑↓ / Enter", "select / enter"),
+        key(theme, "⌫ / d", "parent dir / path"),
+        key(theme, "r", "rescan (du)"),
         Line::from(""),
         section(theme, "SENSORS / GPU"),
-        key(theme, "R", "frissítés"),
+        key(theme, "R", "refresh"),
         Line::from(Span::styled(
-            "  Power/ANE/fan: rootless macmon, nincs sudo.",
+            "  Power/ANE/fan: rootless macmon, no sudo.",
             Style::default().fg(theme.dim),
         )),
     ];
@@ -186,7 +190,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         Paragraph::new(vec![
             Line::from(theme_line),
             Line::from(Span::styled(
-                "A CPU, memória, disk, hálózat, processzek, GPU, battery és PMU szenzorok root nélkül működnek.",
+                "CPU, memory, disk, network, processes, GPU, battery and PMU sensors all work without root.",
                 Style::default().fg(theme.dim),
             )),
         ])
@@ -241,7 +245,7 @@ fn draw_help_compact(frame: &mut Frame, area: Rect, app: &App) {
         key("space l f", "Logs: pause · level · predicate"),
         key("↑↓ Enter", "Files: select / open · ⌫ up · d path"),
         section(theme, "ROOTLESS POWER"),
-        key("macmon", "CPU/GPU/ANE W, fan, temp · nincs sudo"),
+        key("macmon", "CPU/GPU/ANE W, fans, temp · no sudo"),
     ];
     frame.render_widget(Paragraph::new(lines), body);
 
@@ -283,8 +287,8 @@ fn draw_confirm(
 
     let primary = match action {
         ConfirmAction::KillProcess { .. } => "SIGTERM",
-        ConfirmAction::DockerStop { .. } => "leállítás",
-        ConfirmAction::DockerRemove { .. } => "végleges törlés",
+        ConfirmAction::DockerStop { .. } => "stop",
+        ConfirmAction::DockerRemove { .. } => "delete permanently",
     };
     let lines = vec![
         Line::from(Span::styled(
@@ -316,7 +320,7 @@ fn draw_confirm(
         ]),
         Line::from(vec![
             widgets::keycap(theme, "Esc"),
-            Span::styled("  mégsem", Style::default().fg(theme.dim)),
+            Span::styled("  cancel", Style::default().fg(theme.dim)),
         ]),
     ];
     frame.render_widget(Paragraph::new(lines), inner);
@@ -405,7 +409,7 @@ fn draw_service_detail(frame: &mut Frame, area: Rect, app: &App, service: &Launc
         widgets::kv(theme, "Exit status", service.status.to_string()),
         Line::from(""),
         Line::from(Span::styled(
-            "A launchd szolgáltatás kezelése a launchctl/brew paranccsal történik.",
+            "Manage launchd services with the launchctl/brew commands.",
             Style::default().fg(theme.dim),
         )),
     ];
@@ -429,7 +433,7 @@ fn draw_detail(frame: &mut Frame, area: Rect, app: &App, title: &str, lines: Vec
     frame.render_widget(
         Paragraph::new(Line::from(vec![
             widgets::keycap(theme, "Esc"),
-            Span::styled("  bezárás", Style::default().fg(theme.dim)),
+            Span::styled("  close", Style::default().fg(theme.dim)),
         ])),
         footer,
     );

@@ -70,7 +70,7 @@ pub fn ensure_example() -> Result<PathBuf> {
             r#"# macscope configuration
 refresh_ms = 1000
 theme = "sonoma"            # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | mono
-chart_bg = "panel"           # panel | terminal | subtle | dark (B billentyű is váltja)
+chart_bg = "panel"           # panel | terminal | subtle | dark (B cycles)
 hide_root_processes = false
 log_level = "error"          # error | default | info | debug
 log_predicate = ""           # e.g. 'process == "WindowServer"'

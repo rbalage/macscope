@@ -19,17 +19,17 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
             .docker
             .error
             .clone()
-            .unwrap_or_else(|| "docker daemon nem elérhető".into());
+            .unwrap_or_else(|| "docker daemon unavailable".into());
         let lines = vec![
             Line::from(Span::styled(
-                "A Docker daemon nem elérhető.",
+                "The Docker daemon is not available.",
                 Style::default().fg(theme.warn).add_modifier(Modifier::BOLD),
             )),
             Line::from(""),
             Line::from(Span::styled(error, Style::default().fg(theme.dim))),
             Line::from(""),
             Line::from(Span::styled(
-                "Indítsd el valamelyiket:",
+                "Start one of these:",
                 Style::default().fg(theme.fg),
             )),
             Line::from(vec![
@@ -42,7 +42,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
             ]),
             Line::from(""),
             Line::from(Span::styled(
-                "A panel 8 mp-enként automatikusan újrapróbálja.",
+                "The panel retries automatically every 8 seconds.",
                 Style::default().fg(theme.dim),
             )),
         ];
@@ -67,7 +67,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     if app.docker.containers.is_empty() {
         frame.render_widget(
             Paragraph::new(Line::from(Span::styled(
-                "Nincsenek konténerek.",
+                "No containers.",
                 Style::default().fg(theme.dim),
             ))),
             inner,

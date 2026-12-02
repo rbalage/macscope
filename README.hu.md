@@ -1,6 +1,6 @@
 # macscope
 
-**Mindenre kiterjedő, btop-stílusú TUI rendszermonitor macOS-re** – macOS Sonoma ihlette megjelenéssel, gradiens braille grafikonokkal és **teljesen rootless** CPU/GPU/ANE teljesítményméréssel. Egyetlen Rust bináris, jelszó és sudo nélkül.
+**Mindenre kiterjedő, btop-stílusú TUI rendszermonitor macOS-re** – macOS Sonoma ihlette megjelenéssel, macmon-stílusú, lágy színű block bar grafikonokkal és **teljesen rootless** CPU/GPU/ANE teljesítményméréssel. Egyetlen Rust bináris, jelszó és sudo nélkül.
 
 Példa kimenet: [docs/snapshot.txt](docs/snapshot.txt) (140×42-es szöveges snapshot).
 
@@ -11,7 +11,7 @@ Példa kimenet: [docs/snapshot.txt](docs/snapshot.txt) (140×42-es szöveges sna
 A cél az volt, hogy ne egy „Linuxos” monitor legyen, hanem otthon érezze magát egy Macen:
 
 - **Sonoma dark paletta** – Apple SF system színek (`#0A84FF`, `#30D158`, `#FF453A`, `#BF5AF2`, `#64D2FF`), rétegezett háttérek, puha lekerekített panelek.
-- **Braille area graphok** – a CPU, GPU, hálózat, disk I/O és a KPI-kártyák 2×4 sub-cell felbontású, vertikális színátmenetes grafikonokat rajzanak (btop/macmon stílus). A grafikonok kitöltik a rendelkezésre álló panelmagasságot.
+- **Macmon-stílusú bar chartok** – a CPU, GPU, hálózat, disk I/O és a KPI-kártyák tömör block-oszlopokat rajzolnak mint a macmon; a színek a chart hátteréhez keverednek, így lágyabbak. A grafikonok kitöltik a rendelkezésre álló panelmagasságot.
 - **Chart surface** – minden grafikon **0–100% tengellyel** (CPU/MEM/GPU) vagy **rate tengellyel** (NET/DISK) fut, 100/50/0 felirattal és 25/50/75 tickekkel, rácspontok nélkül. A plot minden frame-ben explicit törlődik, így nincs „régi pont” maradvány. A háttér `B`-vel váltható: **panel** (alap, nincs kontraszt-lyuk), **terminal** (átlátszik a terminál háttere/transzparenciája), **subtle** (enyhén sötétebb) vagy **dark** (mély plotfelület).
 - **Gradiens sávok** – minden meter (CPU magok, memória, disk, hőmérséklet, akkumulátor) cellánként színezett.
 - **KPI-strip** – CPU / MEM / POWER / NET kártyák nagy számmal, alfelirattal és mini sparkline-nal.
@@ -26,7 +26,7 @@ A cél az volt, hogy ne egy „Linuxos” monitor legyen, hanem otthon érezze m
 
 | Panel | Adatok | Root kell? |
 |---|---|---|
-| **Dashboard** | KPI-kártyák, CPU összesítve + magonként, memória + pressure + top memória processzek, hálózat (dual braille), disk I/O és kötetek, GPU, top processzek | nem |
+| **Dashboard** | KPI-kártyák, CPU összesítve + magonként, memória + pressure + top memória processzek, hálózat (dual bar), disk I/O és kötetek, GPU, top processzek | nem |
 | **Processes** | PID, user, CPU bar, MEM%, RSS, státusz, parancs; rendezés, szűrés, részletek, SIGTERM/SIGKILL | nem |
 | **GPU / ANE** | GPU utilization (device/renderer/tiler), VRAM, GPU/ANE fogyasztás és frekvencia rootless (macmon) | nem |
 | **Sensors** | akkumulátor, 20+ PMU hőmérséklet, ventilátorok, CPU/GPU/ANE teljesítmény – mind rootless | nem |
@@ -51,7 +51,7 @@ macscope
 # ha a macscope nem található: export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
-Követelmény: **macOS** (Apple Silicon vagy Intel), **Rust 1.88+**, 24-bit színű terminál (Terminal.app, iTerm2, Ghostty, WezTerm, Kitty) és braille-képes font (Menlo, SF Mono, JetBrains Mono, Fira Code).
+Követelmény: **macOS** (Apple Silicon vagy Intel), **Rust 1.88+**, 24-bit színű terminál (Terminal.app, iTerm2, Ghostty, WezTerm, Kitty) és monospace font (Menlo, SF Mono, JetBrains Mono, Fira Code).
 Opcionális: Docker/Colima a Docker panelhez, Homebrew a services panelhez.
 
 ### Első indítás
@@ -143,7 +143,7 @@ src/
 │   ├── logs.rs          log stream (saját process group, tiszta kilépés)
 │   └── files.rs         du -x -d 1, megszakítható process group, generáció-számláló
 ├── ui/
-│   ├── graph.rs         saját BrailleGraph / DualBrailleGraph / MiniBars
+│   ├── graph.rs         saját BarGraph / DualBarGraph / MiniBars
 │   ├── widgets.rs       gradiens meter, panelek, pills, keycaps
 │   └── …                dashboard, processes, gpu, sensors, docker, services,
 │                        ports, logs, files, help/modals
@@ -183,7 +183,7 @@ Mért lábnyom a fejlesztői gépen (M1 Pro, release build, 140×42, GPU/dashboa
 ```bash
 make            # debug build
 make release    # release build
-make test       # unit tesztek (parserok, formázás, braille render, színek)
+make test       # unit tesztek (parserok, formázás, bar render, színek)
 make run        # futtatás
 make fmt        # rustfmt
 ```

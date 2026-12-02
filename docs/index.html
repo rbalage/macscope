@@ -7,13 +7,13 @@
   <meta name="description" content="A beautiful btop-style system monitor for macOS. Rootless CPU, GPU and ANE power, sensors, Docker, ports and logs — one fast Rust binary. No sudo. No password.">
   <meta name="theme-color" content="#07080b">
   <meta property="og:title" content="macscope — the rootless macOS system monitor">
-  <meta property="og:description" content="btop-style braille charts with macOS depth. Rootless power, sensors, Docker, ports and logs in one fast Rust binary.">
+  <meta property="og:description" content="macmon-style bar charts with macOS depth. Rootless power, sensors, Docker, ports and logs in one fast Rust binary.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rbalage.github.io/macscope/">
   <meta property="og:image" content="https://rbalage.github.io/macscope/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="macscope — the rootless macOS system monitor">
-  <meta name="twitter:description" content="Beautiful braille charts, rootless power and nine panels in one fast Rust binary.">
+  <meta name="twitter:description" content="Soft macmon-style bar charts, rootless power and nine panels in one fast Rust binary.">
   <meta name="twitter:image" content="https://rbalage.github.io/macscope/assets/og.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/dashboard.png">
@@ -68,9 +68,8 @@
 
     <div class="hero-art reveal">
       <div class="hero-glow" aria-hidden="true"></div>
-      <img class="hero-shot" src="assets/dashboard.png" alt="macscope dashboard with CPU, memory, network, disk and GPU charts" width="1600" height="960">
+      <img class="hero-shot" src="assets/dashboard.png" alt="macscope dashboard with CPU, memory, network, disk and GPU charts" width="2400" height="1599">
       <div class="float-chip chip-live"><span class="chip-dot"></span> rootless power</div>
-      <div class="float-chip chip-stat"><strong>0.4%</strong><span>idle CPU</span></div>
     </div>
   </section>
 
@@ -89,14 +88,14 @@
     </div>
 
     <div class="screen-tabs reveal" role="tablist" aria-label="Screenshots">
-      <button class="screen-tab active" data-image="assets/dashboard.png" data-caption="Dashboard — KPI cards, braille history, per-core load and rootless power." role="tab" aria-selected="true">Dashboard</button>
+      <button class="screen-tab active" data-image="assets/dashboard.png" data-caption="Dashboard — KPI cards, history bars, per-core load and rootless power." role="tab" aria-selected="true">Dashboard</button>
       <button class="screen-tab" data-image="assets/processes.png" data-caption="Processes — sort, filter, inspect and kill without leaving the keyboard." role="tab" aria-selected="false">Processes</button>
     </div>
 
     <figure class="screen-stage reveal">
       <div class="screen-aura" aria-hidden="true"></div>
       <img id="screen-image" src="assets/dashboard.png" alt="macscope dashboard screenshot">
-      <figcaption id="screen-caption">Dashboard — KPI cards, braille history, per-core load and rootless power.</figcaption>
+      <figcaption id="screen-caption">Dashboard — KPI cards, history bars, per-core load and rootless power.</figcaption>
     </figure>
   </section>
 
@@ -111,8 +110,8 @@
       <article class="card card-wide card-blue reveal">
         <div class="card-copy">
           <p class="card-kicker">Charts</p>
-          <h3>Braille history that actually scrolls</h3>
-          <p>Sub-cell braille charts with a fixed time axis, 0–100% scale and no noisy grid. Old samples move left one cell at a time — exactly like btop.</p>
+          <h3>History bars that actually scroll</h3>
+          <p>Solid block bars with a fixed time axis, 0–100% scale and no noisy grid. Old samples move left one column at a time — exactly like macmon.</p>
         </div>
         <img src="assets/crop-chart.png" alt="macscope CPU chart close-up" loading="lazy">
       </article>

@@ -7,7 +7,7 @@ use ratatui::widgets::{Cell, Paragraph, Row, Table};
 use crate::app::App;
 use crate::format;
 use crate::theme::Theme;
-use crate::ui::graph::{BrailleGraph, DualBrailleGraph, MiniBars};
+use crate::ui::graph::{BarGraph, DualBarGraph, MiniBars};
 use crate::ui::widgets;
 
 pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
@@ -330,17 +330,16 @@ fn draw_cpu(frame: &mut Frame, area: Rect, app: &App) {
     }
 
     if chart_h >= 3 {
-        let plot = widgets::chart_surface(
-            frame,
-            chart_area,
-            theme,
-            app.chart_bg_color(theme),
-            "100%",
-            "50%",
-            "0%",
-        );
+        let chart_bg = app.chart_bg_color(theme);
+        let plot = widgets::chart_surface(frame, chart_area, theme, chart_bg, "100%", "50%", "0%");
         frame.render_widget(
-            BrailleGraph::new(app.cpu_hist.as_slice(), 100, theme.cpu, theme.net_rx),
+            BarGraph::new(
+                app.cpu_hist.as_slice(),
+                100,
+                theme.cpu,
+                theme.net_rx,
+                app.chart_fade_bg(theme),
+            ),
             plot,
         );
     }
@@ -484,7 +483,13 @@ fn draw_mem(frame: &mut Frame, area: Rect, app: &App) {
             "0%",
         );
         frame.render_widget(
-            BrailleGraph::new(app.mem_hist.as_slice(), 100, theme.mem, theme.ane),
+            BarGraph::new(
+                app.mem_hist.as_slice(),
+                100,
+                theme.mem,
+                theme.ane,
+                app.chart_fade_bg(theme),
+            ),
             plot,
         );
     } else {
@@ -546,12 +551,13 @@ fn draw_net(frame: &mut Frame, area: Rect, app: &App) {
         format::rate(max as f64),
     );
     frame.render_widget(
-        DualBrailleGraph::new(
+        DualBarGraph::new(
             app.rx_hist.as_slice(),
             app.tx_hist.as_slice(),
             max,
             theme.net_rx,
             theme.net_tx,
+            app.chart_fade_bg(theme),
         ),
         plot,
     );
@@ -585,7 +591,7 @@ fn draw_net(frame: &mut Frame, area: Rect, app: &App) {
             .collect();
         if lines.is_empty() {
             lines.push(Line::from(Span::styled(
-                "nincs aktív interfész",
+                "no active interface",
                 Style::default().fg(theme.dim),
             )));
         }
@@ -663,7 +669,7 @@ fn draw_disk(frame: &mut Frame, area: Rect, app: &App) {
     }
     if lines.is_empty() {
         lines.push(Line::from(Span::styled(
-            "nincs csatolt kötet",
+            "no mounted volumes",
             Style::default().fg(theme.dim),
         )));
     }
@@ -702,12 +708,13 @@ fn draw_disk(frame: &mut Frame, area: Rect, app: &App) {
             format::rate(max as f64),
         );
         frame.render_widget(
-            DualBrailleGraph::new(
+            DualBarGraph::new(
                 app.disk_read_hist.as_slice(),
                 app.disk_write_hist.as_slice(),
                 max,
                 theme.disk,
                 theme.cpu,
+                app.chart_fade_bg(theme),
             ),
             plot,
         );
@@ -738,13 +745,11 @@ fn draw_gpu(frame: &mut Frame, area: Rect, app: &App) {
         frame.render_widget(
             Paragraph::new(vec![
                 Line::from(Span::styled(
-                    "GPU adat nem elérhető",
+                    "GPU data unavailable",
                     Style::default().fg(theme.warn),
                 )),
                 Line::from(Span::styled(
-                    gpu.error
-                        .clone()
-                        .unwrap_or_else(|| "ismeretlen hiba".into()),
+                    gpu.error.clone().unwrap_or_else(|| "unknown error".into()),
                     Style::default().fg(theme.dim),
                 )),
             ]),
@@ -832,7 +837,13 @@ fn draw_gpu(frame: &mut Frame, area: Rect, app: &App) {
             "0%",
         );
         frame.render_widget(
-            BrailleGraph::new(app.gpu_hist.as_slice(), 100, theme.gpu, theme.ane),
+            BarGraph::new(
+                app.gpu_hist.as_slice(),
+                100,
+                theme.gpu,
+                theme.ane,
+                app.chart_fade_bg(theme),
+            ),
             plot,
         );
     } else {

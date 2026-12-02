@@ -26,7 +26,7 @@ pub fn scan(root: &Path, generation: u64, pid_slot: &Arc<AtomicI32>) -> FilesDat
     if !root.exists() {
         return FilesData {
             root: root.display().to_string(),
-            error: Some("az útvonal nem létezik".into()),
+            error: Some("path does not exist".into()),
             generation,
             ..Default::default()
         };
@@ -45,7 +45,7 @@ pub fn scan(root: &Path, generation: u64, pid_slot: &Arc<AtomicI32>) -> FilesDat
         Err(err) => {
             return FilesData {
                 root: root.display().to_string(),
-                error: Some(format!("du hiba: {err}")),
+                error: Some(format!("du error: {err}")),
                 generation,
                 ..Default::default()
             };
@@ -59,7 +59,7 @@ pub fn scan(root: &Path, generation: u64, pid_slot: &Arc<AtomicI32>) -> FilesDat
         Err(err) => {
             return FilesData {
                 root: root.display().to_string(),
-                error: Some(format!("du hiba: {err}")),
+                error: Some(format!("du error: {err}")),
                 generation,
                 ..Default::default()
             };
@@ -103,9 +103,9 @@ pub fn scan(root: &Path, generation: u64, pid_slot: &Arc<AtomicI32>) -> FilesDat
     let error = if entries.is_empty() && !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         Some(if stderr.trim().is_empty() {
-            "a beolvasás nem adott eredményt (jogosultság?)".into()
+            "scan returned no results (permissions?)".into()
         } else {
-            stderr.lines().next().unwrap_or("du hiba").to_string()
+            stderr.lines().next().unwrap_or("du error").to_string()
         })
     } else {
         None

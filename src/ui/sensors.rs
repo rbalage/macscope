@@ -55,13 +55,10 @@ fn draw_battery(frame: &mut Frame, area: Rect, app: &App) {
     if !battery.present {
         frame.render_widget(
             Paragraph::new(vec![
-                Line::from(Span::styled(
-                    "Nincs akkumulátor",
-                    Style::default().fg(theme.dim),
-                )),
+                Line::from(Span::styled("No battery", Style::default().fg(theme.dim))),
                 Line::from(""),
                 Line::from(Span::styled(
-                    "Asztali Mac, vagy a pmset nem lát akkumulátort.",
+                    "Desktop Mac, or pmset sees no battery.",
                     Style::default().fg(theme.dim),
                 )),
             ]),
@@ -138,25 +135,25 @@ fn draw_power(frame: &mut Frame, area: Rect, app: &App) {
         };
         let lines = vec![
             Line::from(Span::styled(
-                "Nincs rootless power minta",
+                "No rootless power sample",
                 Style::default().fg(color).add_modifier(Modifier::BOLD),
             )),
             Line::from(""),
             Line::from(Span::styled(
-                "A macmon sampler nem indult el. Apple Silicon szükséges;",
+                "The macmon sampler did not start. Apple Silicon is required;",
                 Style::default().fg(theme.dim),
             )),
             Line::from(Span::styled(
-                "Intel Macen a power/ANE adatok nem elérhetők.",
+                "power/ANE data is unavailable on Intel Macs.",
                 Style::default().fg(theme.dim),
             )),
             Line::from(""),
             Line::from(Span::styled(
-                "CPU / GPU / ANE fogyasztás, frekvencia, fan és",
+                "CPU / GPU / ANE power, frequency, fans and",
                 Style::default().fg(theme.dim),
             )),
             Line::from(Span::styled(
-                "hőmérséklet rootless macmon mintából jön.",
+                "temperature come from a rootless macmon sample.",
                 Style::default().fg(theme.dim),
             )),
             Line::from(""),
@@ -307,16 +304,16 @@ fn draw_temperatures(frame: &mut Frame, area: Rect, app: &App) {
         frame.render_widget(
             Paragraph::new(vec![
                 Line::from(Span::styled(
-                    "Nincs elérhető hőmérséklet szenzor.",
+                    "No temperature sensor available.",
                     Style::default().fg(theme.dim),
                 )),
                 Line::from(""),
                 Line::from(Span::styled(
-                    "Apple Siliconon a PMU szenzorok általában root nélkül",
+                    "On Apple Silicon, PMU sensors usually work",
                     Style::default().fg(theme.dim),
                 )),
                 Line::from(Span::styled(
-                    "is működnek; ha nem, próbáld az E billentyűt.",
+                    "without root; if not, check the README.",
                     Style::default().fg(theme.dim),
                 )),
             ]),
@@ -398,17 +395,17 @@ fn draw_fans(frame: &mut Frame, area: Rect, app: &App) {
         }
     } else {
         lines.push(Line::from(Span::styled(
-            "Ventilátor és thermal pressure a rootless",
+            "Fans and thermal pressure come from the",
             Style::default().fg(theme.dim),
         )));
         lines.push(Line::from(Span::styled(
-            "macmon samplertől jön, ha elérhető.",
+            "rootless macmon sampler when available.",
             Style::default().fg(theme.dim),
         )));
     }
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(
-        "A PMU hőmérsékletek root nélkül is elérhetők.",
+        "PMU temperatures are available without root.",
         Style::default().fg(theme.dim),
     )));
 

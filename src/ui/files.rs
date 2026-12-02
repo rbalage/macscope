@@ -63,9 +63,9 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         let text = if app.files.scanning {
             "Scanning directory sizes with du…".to_string()
         } else if let Some(error) = &app.files.data.error {
-            format!("Hiba: {error}")
+            format!("Error: {error}")
         } else {
-            "Üres könyvtár, vagy még nem indult szkennelés (r).".to_string()
+            "Empty directory, or scanning has not started yet (r).".to_string()
         };
         frame.render_widget(
             Paragraph::new(Span::styled(text, Style::default().fg(theme.warn))),

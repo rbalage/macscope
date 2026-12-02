@@ -6,7 +6,7 @@ use ratatui::widgets::Paragraph;
 
 use crate::app::App;
 use crate::format;
-use crate::ui::graph::BrailleGraph;
+use crate::ui::graph::BarGraph;
 use crate::ui::widgets;
 
 pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
@@ -20,23 +20,21 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
         frame.render_widget(
             Paragraph::new(vec![
                 Line::from(Span::styled(
-                    "GPU adat nem elérhető",
+                    "GPU data unavailable",
                     Style::default().fg(theme.warn).add_modifier(Modifier::BOLD),
                 )),
                 Line::from(""),
                 Line::from(Span::styled(
-                    gpu.error
-                        .clone()
-                        .unwrap_or_else(|| "ismeretlen hiba".into()),
+                    gpu.error.clone().unwrap_or_else(|| "unknown error".into()),
                     Style::default().fg(theme.dim),
                 )),
                 Line::from(""),
                 Line::from(Span::styled(
-                    "Az ioreg IOAccelerator lekérdezés Intel és Apple Silicon",
+                    "The ioreg IOAccelerator query works on Intel and Apple Silicon",
                     Style::default().fg(theme.dim),
                 )),
                 Line::from(Span::styled(
-                    "gépeken is root nélkül működik.",
+                    "machines without root.",
                     Style::default().fg(theme.dim),
                 )),
             ]),
@@ -131,7 +129,13 @@ fn draw_utilization(frame: &mut Frame, area: Rect, app: &App) {
             "0%",
         );
         frame.render_widget(
-            BrailleGraph::new(app.gpu_hist.as_slice(), 100, theme.gpu, theme.ane),
+            BarGraph::new(
+                app.gpu_hist.as_slice(),
+                100,
+                theme.gpu,
+                theme.ane,
+                app.chart_fade_bg(theme),
+            ),
             plot,
         );
     } else {
@@ -232,20 +236,20 @@ fn draw_power(frame: &mut Frame, area: Rect, app: &App) {
         )));
     } else {
         lines.push(Line::from(Span::styled(
-            "Rootless power sampler nem elérhető.",
+            "Rootless power sampler unavailable.",
             Style::default().fg(theme.warn).add_modifier(Modifier::BOLD),
         )));
         lines.push(Line::from(""));
         lines.push(Line::from(Span::styled(
-            "A GPU utilization és a VRAM ioregből él.",
+            "GPU utilization and VRAM come from ioreg.",
             Style::default().fg(theme.dim),
         )));
         lines.push(Line::from(Span::styled(
-            "A CPU/GPU/ANE fogyasztás, fan és hőmérséklet",
+            "CPU/GPU/ANE power, fans and temperature",
             Style::default().fg(theme.dim),
         )));
         lines.push(Line::from(Span::styled(
-            "rootless macmon mintából jön (nincs sudo).",
+            "come from the rootless macmon sampler (no sudo).",
             Style::default().fg(theme.dim),
         )));
         lines.push(Line::from(""));

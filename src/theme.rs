@@ -296,6 +296,12 @@ impl Theme {
         Self::mix(color, Color::Rgb(255, 255, 255), amount)
     }
 
+    /// Simulate opacity on a solid background: `alpha` is how much of the
+    /// color remains (0.0 = background, 1.0 = the original color).
+    pub fn fade(color: Color, bg: Color, alpha: f32) -> Color {
+        Self::mix(color, bg, 1.0 - alpha.clamp(0.0, 1.0))
+    }
+
     /// Soft elevated surface for cards and panels.
     pub fn panel_bg(&self) -> Color {
         if self.bg == Color::Reset {

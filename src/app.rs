@@ -356,7 +356,7 @@ impl App {
                 level: LogLevel::from_name(&config.log_level),
                 predicate: config.log_predicate.clone(),
                 paused: false,
-                status: "indítás...".into(),
+                status: "starting...".into(),
                 generation: 0,
                 child_pid: None,
                 scroll: 0,
@@ -439,7 +439,7 @@ impl App {
             AppEvent::Battery(data) => self.battery = *data,
             AppEvent::Power(sample) => {
                 self.power = Some(*sample);
-                self.power_status = "élő".into();
+                self.power_status = "live".into();
                 self.power_error = false;
                 if let Some(power) = &self.power {
                     let total = power
@@ -545,7 +545,7 @@ impl App {
             KeyCode::Char('B') => {
                 self.chart_bg = self.chart_bg.next();
                 self.set_status(format!(
-                    "chart background: {} (B a következőhöz)",
+                    "chart background: {} (B cycles)",
                     self.chart_bg.label()
                 ));
                 return;
@@ -553,16 +553,16 @@ impl App {
             KeyCode::Char('p') => {
                 self.paused = !self.paused;
                 self.set_status(if self.paused {
-                    "frissítés szüneteltetve".into()
+                    "refresh paused".into()
                 } else {
-                    "frissítés folytatva".into()
+                    "refresh resumed".into()
                 });
                 return;
             }
             KeyCode::Char('R') => {
                 self.last_refresh = Instant::now() - Duration::from_secs(60);
                 self.tick();
-                self.set_status("azonnali frissítés".into());
+                self.set_status("refreshed".into());
                 return;
             }
             KeyCode::Esc => {
@@ -603,16 +603,16 @@ impl App {
             }
             KeyCode::Char('s') => {
                 self.procs.sort = self.procs.sort.next();
-                self.set_status(format!("rendezés: {}", self.procs.sort.label()));
+                self.set_status(format!("sort: {}", self.procs.sort.label()));
             }
             KeyCode::Char('o') => {
                 self.procs.desc = !self.procs.desc;
                 self.set_status(format!(
-                    "irány: {}",
+                    "order: {}",
                     if self.procs.desc {
-                        "csökkenő"
+                        "descending"
                     } else {
-                        "növekvő"
+                        "ascending"
                     }
                 ));
             }
@@ -650,8 +650,8 @@ impl App {
             KeyCode::Char('t') => {
                 if let Some(container) = self.selected_container() {
                     self.modal = Some(Modal::Confirm {
-                        title: "Konténer leállítása".into(),
-                        message: format!("Leállítod: {} ({})?", container.name, container.id),
+                        title: "Stop container".into(),
+                        message: format!("Stop {} ({}).", container.name, container.id),
                         action: ConfirmAction::DockerStop {
                             id: container.id.clone(),
                             name: container.name.clone(),
@@ -668,9 +668,9 @@ impl App {
             KeyCode::Char('d') => {
                 if let Some(container) = self.selected_container() {
                     self.modal = Some(Modal::Confirm {
-                        title: "Konténer törlése".into(),
+                        title: "Delete container".into(),
                         message: format!(
-                            "Véglegesen törlöd: {} ({})?",
+                            "Permanently delete {} ({}).",
                             container.name, container.id
                         ),
                         action: ConfirmAction::DockerRemove {
@@ -695,9 +695,9 @@ impl App {
             KeyCode::Char('a') => {
                 self.hide_apple_services = !self.hide_apple_services;
                 self.set_status(if self.hide_apple_services {
-                    "Apple szolgáltatások elrejtve".into()
+                    "Apple services hidden".into()
                 } else {
-                    "minden szolgáltatás látható".into()
+                    "all services visible".into()
                 });
             }
             KeyCode::Enter => {
@@ -718,11 +718,11 @@ impl App {
             KeyCode::PageDown => move_table(&mut self.ports_table, len, 10),
             KeyCode::Char('t') => {
                 self.port_filter = self.port_filter.next();
-                self.set_status(format!("port szűrő: {}", self.port_filter.label()));
+                self.set_status(format!("port filter: {}", self.port_filter.label()));
             }
             KeyCode::Char('/') => {
                 self.input = Some(InputState {
-                    prompt: "Port szűrő".into(),
+                    prompt: "Port filter".into(),
                     value: self.port_filter_text.clone(),
                     action: InputAction::ProcessFilter,
                 });
@@ -730,9 +730,9 @@ impl App {
             KeyCode::Char('K') => {
                 if let Some(row) = self.selected_port().cloned() {
                     self.modal = Some(Modal::Confirm {
-                        title: "Process leállítása".into(),
+                        title: "Stop process".into(),
                         message: format!(
-                            "SIGTERM: {} (PID {}) a {}:{} porton?",
+                            "SIGTERM {} (PID {}) on {}:{}?",
                             row.command, row.pid, row.address, row.port
                         ),
                         action: ConfirmAction::KillProcess {
@@ -754,9 +754,9 @@ impl App {
                     self.logs.scroll = 0;
                 }
                 self.set_status(if self.logs.paused {
-                    "log stream szüneteltetve (a nézet rögzítve)".into()
+                    "log stream paused (view frozen)".into()
                 } else {
-                    "log stream követése".into()
+                    "following log stream".into()
                 });
             }
             KeyCode::Char('c') => {
@@ -925,7 +925,7 @@ impl App {
 
     fn signal_process(&mut self, pid: u32, name: String, signal: i32) {
         if pid <= 1 || pid == std::process::id() {
-            self.set_status("ezt a processt nem lehet leállítani".into());
+            self.set_status("cannot stop this process".into());
             return;
         }
         let result = unsafe { libc::kill(pid as i32, signal) };
@@ -938,14 +938,14 @@ impl App {
             self.set_status(format!("{sig} → {name} (PID {pid})"));
         } else {
             let err = std::io::Error::last_os_error();
-            self.set_status(format!("kill hiba: {err}"));
+            self.set_status(format!("kill failed: {err}"));
         }
     }
 
     fn open_input(&mut self, action: InputAction) {
         let (prompt, value) = match action {
             InputAction::ProcessFilter => (
-                "Szűrő (név / parancs / user)".to_string(),
+                "Filter (name / command / user)".to_string(),
                 match self.tab {
                     Tab::Processes => self.procs.filter.clone(),
                     Tab::Ports => self.port_filter_text.clone(),
@@ -955,7 +955,7 @@ impl App {
             ),
             InputAction::LogPredicate => ("Log predicate".to_string(), self.logs.predicate.clone()),
             InputAction::FilesRoot => (
-                "Könyvtár".to_string(),
+                "Directory".to_string(),
                 self.files.root.display().to_string(),
             ),
         };
@@ -983,7 +983,7 @@ impl App {
             && let Some(process) = self.sys.processes.get(*index)
         {
             self.modal = Some(Modal::Confirm {
-                title: "Process leállítása".into(),
+                title: "Stop process".into(),
                 message: format!(
                     "{} (PID {}) — y = SIGTERM, x = SIGKILL",
                     process.name, process.pid
@@ -1133,16 +1133,16 @@ impl App {
         self.logs.generation = self.logs.generation.wrapping_add(1);
         self.logs.lines.clear();
         self.logs.scroll = 0;
-        self.logs.status = "log stream indítása...".into();
+        self.logs.status = "starting log stream...".into();
         let config = LogConfig {
             level: self.logs.level,
             predicate: self.logs.predicate.clone(),
         };
         self.logs.child_pid = logs::spawn_stream(&config, self.logs.generation, self.tx.clone());
         self.logs.status = if self.logs.child_pid.is_some() {
-            "fut, várakozás üzenetre...".into()
+            "running, waiting for messages...".into()
         } else {
-            "log stream nem indult el".into()
+            "log stream failed to start".into()
         };
     }
 
@@ -1170,11 +1170,22 @@ impl App {
             .unwrap_or(0);
         let next = Theme::NAMES[(index + 1) % Theme::NAMES.len()];
         self.theme = Theme::by_name(next);
-        self.set_status(format!("téma: {next}  (T a következőhöz)"));
+        self.set_status(format!("theme: {next}  (T cycles)"));
     }
 
     pub fn chart_bg_color(&self, theme: &Theme) -> ratatui::style::Color {
         self.chart_bg.color(theme)
+    }
+
+    /// Background used to fade chart colors. `terminal` resolves to the theme
+    /// background so the simulated opacity still works on a transparent chart.
+    pub fn chart_fade_bg(&self, theme: &Theme) -> ratatui::style::Color {
+        let bg = self.chart_bg_color(theme);
+        if bg == ratatui::style::Color::Reset {
+            theme.bg
+        } else {
+            bg
+        }
     }
 
     pub fn set_status(&mut self, message: String) {

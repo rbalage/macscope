@@ -43,7 +43,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     {
         frame.render_widget(
             Paragraph::new(Span::styled(
-                format!("lsof hiba: {error}"),
+                format!("lsof error: {error}"),
                 Style::default().fg(theme.crit),
             )),
             inner,
@@ -54,7 +54,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     if app.ports.rows.is_empty() {
         frame.render_widget(
             Paragraph::new(Span::styled(
-                "Nincs listening port (vagy a lsof nem adott eredményt).",
+                "No listening ports (or lsof returned nothing).",
                 Style::default().fg(theme.dim),
             )),
             inner,

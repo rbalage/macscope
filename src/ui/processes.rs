@@ -219,7 +219,6 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         .row_highlight_style(
             Style::default()
                 .bg(theme.selected_bg)
-                .fg(theme.fg)
                 .add_modifier(Modifier::BOLD),
         )
         .highlight_symbol(Line::from(Span::styled(

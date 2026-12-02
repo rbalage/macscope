@@ -71,14 +71,14 @@ where
         Ok(sampler) => sampler,
         Err(err) => {
             on_update(PowerUpdate::Status {
-                message: format!("rootless power nem elérhető: {err}"),
+                message: format!("rootless power unavailable: {err}"),
                 ok: false,
             });
             return;
         }
     };
     on_update(PowerUpdate::Status {
-        message: "rootless power aktív (macmon)".into(),
+        message: "rootless power active (macmon)".into(),
         ok: true,
     });
 
@@ -97,7 +97,7 @@ where
             Ok(metrics) => on_update(PowerUpdate::Sample(Box::new(convert(metrics)))),
             Err(err) => {
                 on_update(PowerUpdate::Status {
-                    message: format!("macmon hiba: {err}"),
+                    message: format!("macmon error: {err}"),
                     ok: false,
                 });
                 return;

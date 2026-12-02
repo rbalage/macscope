@@ -50,7 +50,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
             Line::from(vec![
                 widgets::keycap(theme, "l"),
                 Span::styled(
-                    "  szint váltása (error → default → info → debug)",
+                    "  change level (error → default → info → debug)",
                     Style::default().fg(theme.dim),
                 ),
             ]),

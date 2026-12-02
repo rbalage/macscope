@@ -89,7 +89,7 @@ pub fn spawn_stream(config: &LogConfig, generation: u64, tx: Sender<AppEvent>) -
         Err(err) => {
             let _ = tx.send(AppEvent::LogStatus {
                 generation,
-                message: format!("log stream indítási hiba: {err}"),
+                message: format!("log stream start failed: {err}"),
                 ok: false,
             });
             return None;
@@ -129,15 +129,15 @@ pub fn spawn_stream(config: &LogConfig, generation: u64, tx: Sender<AppEvent>) -
         }
         let _ = child.wait();
         let message = if stderr_text.trim().is_empty() {
-            "log stream leállt".to_string()
+            "log stream stopped".to_string()
         } else {
             stderr_text
                 .lines()
                 .find(|l| !l.trim().is_empty())
-                .unwrap_or("log stream leállt")
+                .unwrap_or("log stream stopped")
                 .to_string()
         };
-        let ok = message.contains("leállt");
+        let ok = message.contains("stopped");
         let _ = tx.send(AppEvent::LogStatus {
             generation,
             message,

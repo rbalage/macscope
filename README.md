@@ -6,7 +6,7 @@
 
 <p><strong>The macOS system monitor your terminal deserves.</strong></p>
 
-<p>btop-style braille charts with macOS depth: CPU, GPU and ANE power, thermal sensors, Docker, ports and logs —<br>one fast Rust binary. <b>No sudo. No password. No helper.</b></p>
+<p>macmon-style bar charts with macOS depth: CPU, GPU and ANE power, thermal sensors, Docker, ports and logs —<br>one fast Rust binary. <b>No sudo. No password. No helper.</b></p>
 
 <p>
   <a href="https://rbalage.github.io/macscope/"><b>Product page</b></a> ·
@@ -29,7 +29,7 @@
 macOS is not Linux: there is no `/proc`, GPU power is hidden behind private frameworks, and most monitors either ask for `sudo` or only show half the picture. macscope brings the btop experience to the Mac without any of that:
 
 - **Rootless power metrics** — CPU / GPU / ANE watts, frequencies, fans and temperatures via [macmon](https://github.com/vladkens/macmon) (IOReport + SMC + IOHID).
-- **Real braille charts** — sub-cell charts with fixed axes that scroll one cell per sample. No noisy grids, no flicker.
+- **Macmon-style history bars** — one solid column per sample, fixed axes and softened colors that blend into the chart surface. No noisy grids, no flicker.
 - **Nine panels in one window** — dashboard, processes, GPU/ANE, sensors, Docker, services, ports, logs and files.
 - **A proper Mac look** — macOS Sonoma palette, SF system colors, traffic-light header, segmented tabs, keycap footer and nine themes.
 - **Keyboard-first** — everything is one key away. `?` opens the full cheat sheet.
@@ -147,7 +147,7 @@ make fmt
 ```text
 src/
 ├── collectors/   system, gpu, power (macmon), battery, docker, services, ports, logs, files
-├── ui/           graph (braille charts), widgets, nine panels, modals
+├── ui/           graph (bar charts), widgets, nine panels, modals
 ├── app.rs        state, keybindings, histories
 ├── theme.rs      nine palettes + chart backgrounds
 └── workers.rs    background samplers
