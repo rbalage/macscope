@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>macscope — the rootless macOS system monitor</title>
+  <meta name="description" content="A beautiful btop-style system monitor for macOS. Rootless CPU, GPU and ANE power, sensors, Docker, ports and logs — one fast Rust binary. No sudo. No password.">
+  <meta name="theme-color" content="#07080b">
+  <meta property="og:title" content="macscope — the rootless macOS system monitor">
+  <meta property="og:description" content="btop-style braille charts with macOS depth. Rootless power, sensors, Docker, ports and logs in one fast Rust binary.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rbalage.github.io/macscope/">
+  <meta property="og:image" content="https://rbalage.github.io/macscope/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="macscope — the rootless macOS system monitor">
+  <meta name="twitter:description" content="Beautiful braille charts, rootless power and nine panels in one fast Rust binary.">
+  <meta name="twitter:image" content="https://rbalage.github.io/macscope/assets/og.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/dashboard.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="nav" id="top">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="macscope home">
+      <span class="brand-mark">◆</span>
+      <span>macscope</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#screens">Screenshots</a>
+      <a href="#features">Features</a>
+      <a href="#rootless">Rootless</a>
+      <a href="#themes">Themes</a>
+      <a href="#install">Install</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="gh-link" href="https://github.com/rbalage/macscope" target="_blank" rel="noreferrer">
+        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <a class="btn btn-tiny" href="#install">Install</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy reveal">
+      <div class="eyebrow"><span class="pulse"></span> ROOTLESS · RUST · MACOS</div>
+      <h1>See your Mac.<br><span class="gradient-text">In full color.</span></h1>
+      <p class="lede">A btop-style system monitor with macOS depth. CPU, GPU and ANE power, thermal sensors, Docker, ports and logs — all in one fast terminal window.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#install">
+          Install macscope
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 1a.75.75 0 0 1 .75.75v8.19l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 1.06-1.06l2.72 2.72V1.75A.75.75 0 0 1 8 1ZM2 13.25a.75.75 0 0 1 .75.75v.25c0 .14.11.25.25.25h10c.14 0 .25-.11.25-.25V14a.75.75 0 0 1 1.5 0v.25A1.75 1.75 0 0 1 12.75 16h-9.5A1.75 1.75 0 0 1 1.5 14.25V14a.75.75 0 0 1 .5-.75Z"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/rbalage/macscope" target="_blank" rel="noreferrer">View source</a>
+      </div>
+      <ul class="ticks">
+        <li><span>✓</span> No sudo</li>
+        <li><span>✓</span> No password</li>
+        <li><span>✓</span> MIT licensed</li>
+      </ul>
+    </div>
+
+    <div class="hero-art reveal">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <img class="hero-shot" src="assets/dashboard.png" alt="macscope dashboard with CPU, memory, network, disk and GPU charts" width="1600" height="960">
+      <div class="float-chip chip-live"><span class="chip-dot"></span> rootless power</div>
+      <div class="float-chip chip-stat"><strong>0.4%</strong><span>idle CPU</span></div>
+    </div>
+  </section>
+
+  <section class="stats-strip reveal" aria-label="Highlights">
+    <div><strong>&lt;1%</strong><span>idle CPU</span></div>
+    <div><strong>21 MB</strong><span>memory footprint</span></div>
+    <div><strong>9</strong><span>live panels</span></div>
+    <div><strong>0</strong><span>passwords asked</span></div>
+  </section>
+
+  <section class="section" id="screens">
+    <div class="section-head reveal">
+      <p class="kicker">Screenshots</p>
+      <h2>Every panel. One window.</h2>
+      <p class="section-sub">A real macscope session, rendered from the terminal. Everything updates in place, without a single prompt.</p>
+    </div>
+
+    <div class="screen-tabs reveal" role="tablist" aria-label="Screenshots">
+      <button class="screen-tab active" data-image="assets/dashboard.png" data-caption="Dashboard — KPI cards, braille history, per-core load and rootless power." role="tab" aria-selected="true">Dashboard</button>
+      <button class="screen-tab" data-image="assets/processes.png" data-caption="Processes — sort, filter, inspect and kill without leaving the keyboard." role="tab" aria-selected="false">Processes</button>
+    </div>
+
+    <figure class="screen-stage reveal">
+      <div class="screen-aura" aria-hidden="true"></div>
+      <img id="screen-image" src="assets/dashboard.png" alt="macscope dashboard screenshot">
+      <figcaption id="screen-caption">Dashboard — KPI cards, braille history, per-core load and rootless power.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <p class="kicker">Features</p>
+      <h2>Built like a Mac app.<br>Paced like btop.</h2>
+      <p class="section-sub">Small, fast and keyboard-first. No Electron, no helpers, no background daemon.</p>
+    </div>
+
+    <div class="bento">
+      <article class="card card-wide card-blue reveal">
+        <div class="card-copy">
+          <p class="card-kicker">Charts</p>
+          <h3>Braille history that actually scrolls</h3>
+          <p>Sub-cell braille charts with a fixed time axis, 0–100% scale and no noisy grid. Old samples move left one cell at a time — exactly like btop.</p>
+        </div>
+        <img src="assets/crop-chart.png" alt="macscope CPU chart close-up" loading="lazy">
+      </article>
+
+      <article class="card card-purple reveal">
+        <p class="card-kicker">Power</p>
+        <h3>Rootless by design</h3>
+        <p>CPU, GPU and ANE watts, frequencies, fans and temperatures — read in userspace via macmon. No <code>sudo</code>, no password, no helper.</p>
+        <div class="metric-row">
+          <div><strong>4.3 W</strong><span>CPU</span></div>
+          <div><strong>7.8 W</strong><span>chip</span></div>
+          <div><strong>0</strong><span>prompts</span></div>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <p class="card-kicker">Processes</p>
+        <h3>Own your processes</h3>
+        <p>Sort by CPU or memory, filter instantly, inspect the full command line, then send SIGTERM or SIGKILL with a single confirmation.</p>
+        <ul class="mini-list">
+          <li><span>⌘</span> CPU bars with live gradient</li>
+          <li><span>⌘</span> PID, user, RSS, state</li>
+          <li><span>⌘</span> keyboard-first filtering</li>
+        </ul>
+      </article>
+
+      <article class="card card-wide card-teal reveal">
+        <p class="card-kicker">All-in-one</p>
+        <h3>Nine panels. One binary.</h3>
+        <div class="panel-grid">
+          <span><i>01</i> Dashboard</span>
+          <span><i>02</i> Processes</span>
+          <span><i>03</i> GPU / ANE</span>
+          <span><i>04</i> Sensors</span>
+          <span><i>05</i> Docker</span>
+          <span><i>06</i> Services</span>
+          <span><i>07</i> Ports</span>
+          <span><i>08</i> Logs</span>
+          <span><i>09</i> Files</span>
+        </div>
+        <p class="panel-foot">Switch with <kbd>1</kbd>–<kbd>9</kbd> or <kbd>Tab</kbd>. Everything shares one design system.</p>
+      </article>
+
+      <article class="card card-orange reveal">
+        <p class="card-kicker">Sensors</p>
+        <h3>Thermals without the drama</h3>
+        <p>PMU die sensors, average CPU/GPU temps, fan RPM and battery state — visible at a glance, never behind a permission dialog.</p>
+        <div class="sensor-line"><span>CPU avg</span><b>54.6 °C</b></div>
+        <div class="sensor-line"><span>GPU avg</span><b>52.1 °C</b></div>
+        <div class="sensor-line"><span>Fans</span><b>2308 / 2509 RPM</b></div>
+      </article>
+
+      <article class="card reveal">
+        <p class="card-kicker">Themes</p>
+        <h3>Nine moods, zero config</h3>
+        <p>Sonoma, Sequoia, Graphite, Midnight and more. Press <kbd>T</kbd> to cycle live; <kbd>B</kbd> changes the chart surface.</p>
+        <div class="swatches" aria-hidden="true">
+          <i style="--s:#0a84ff"></i><i style="--s:#5eead4"></i><i style="--s:#bf5af2"></i><i style="--s:#ff9f0a"></i><i style="--s:#d1d1d6"></i><i style="--s:#f7768e"></i>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section split" id="rootless">
+    <div class="split-copy reveal">
+      <p class="kicker">No sudo</p>
+      <h2>Power metrics.<br>Without the power trip.</h2>
+      <p class="section-sub">macOS does not hand out CPU and GPU wattage to just anyone. Most monitors ask for root, install a helper, or spawn <code>sudo powermetrics</code>. macscope does none of that.</p>
+      <p>It uses <a href="https://github.com/vladkens/macmon" target="_blank" rel="noreferrer">macmon</a>, a MIT-licensed Rust library that reads IOReport, SMC and IOHID counters in userspace. The same data source as mactop and macmon — just inside your monitor.</p>
+      <ul class="ticks">
+        <li><span>✓</span> CPU / GPU / ANE watts</li>
+        <li><span>✓</span> P/E and GPU frequencies</li>
+        <li><span>✓</span> Fans, temperatures, chip totals</li>
+      </ul>
+    </div>
+
+    <div class="compare reveal">
+      <img class="rootless-shot" src="assets/crop-power.png" alt="macscope rootless power panel" loading="lazy">
+      <div class="compare-card compare-old">
+        <span class="compare-label">The usual way</span>
+        <code>sudo powermetrics</code>
+        <span class="compare-meta">password · root helper · extra process</span>
+      </div>
+      <div class="compare-divider"><span>vs</span></div>
+      <div class="compare-card compare-new">
+        <span class="compare-label">macscope</span>
+        <code>macmon · IOReport · SMC · IOHID</code>
+        <span class="compare-meta">userspace · no prompt · no helper</span>
+        <span class="check-badge">✓ rootless</span>
+      </div>
+      <p class="compare-note">Apple Silicon required for power and fan metrics. On Intel Macs the rest of macscope still works.</p>
+    </div>
+  </section>
+
+  <section class="section" id="themes">
+    <div class="section-head reveal">
+      <p class="kicker">Themes</p>
+      <h2>Find your light.</h2>
+      <p class="section-sub">Four of the nine built-in palettes. Everything is 24-bit color and carefully contrasted for long sessions.</p>
+    </div>
+    <div class="theme-grid reveal">
+      <figure class="theme-card"><img src="assets/theme-sequoia.png" alt="macscope Sequoia theme" loading="lazy"><figcaption><span class="theme-dot" style="--s:#5eead4"></span> Sequoia</figcaption></figure>
+      <figure class="theme-card"><img src="assets/theme-graphite.png" alt="macscope Graphite theme" loading="lazy"><figcaption><span class="theme-dot" style="--s:#d1d1d6"></span> Graphite</figcaption></figure>
+      <figure class="theme-card"><img src="assets/theme-midnight.png" alt="macscope Midnight theme" loading="lazy"><figcaption><span class="theme-dot" style="--s:#58a6ff"></span> Midnight</figcaption></figure>
+      <figure class="theme-card"><img src="assets/theme-tokyo-night.png" alt="macscope Tokyo Night theme" loading="lazy"><figcaption><span class="theme-dot" style="--s:#7aa2f7"></span> Tokyo Night</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section install" id="install">
+    <div class="install-card reveal">
+      <div class="install-copy">
+        <p class="kicker">Install</p>
+        <h2>One command.<br>One binary.</h2>
+        <p class="section-sub">Requires macOS and Rust 1.88+. Apple Silicon for power metrics; everything else runs on Intel too.</p>
+        <div class="install-actions">
+          <a class="btn btn-primary" href="https://github.com/rbalage/macscope" target="_blank" rel="noreferrer">Star on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/rbalage/macscope#readme" target="_blank" rel="noreferrer">Read the docs</a>
+        </div>
+        <p class="tiny">No installer. No daemon. No telemetry.</p>
+      </div>
+      <div class="install-term">
+        <div class="install-term-bar"><span></span><span></span><span></span><em>zsh</em></div>
+        <pre><span class="prompt">$</span> cargo install --git \<br>    https://github.com/rbalage/macscope<br><br><span class="prompt">$</span> macscope</pre>
+        <button class="copy-btn" data-copy="cargo install --git https://github.com/rbalage/macscope">Copy</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <a class="brand" href="#top"><span class="brand-mark">◆</span><span>macscope</span></a>
+    <p>Made with Rust and ratatui. Rootless power by <a href="https://github.com/vladkens/macmon" target="_blank" rel="noreferrer">macmon</a>. MIT licensed.</p>
+    <div class="footer-links">
+      <a href="https://github.com/rbalage/macscope" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://github.com/rbalage/macscope/issues" target="_blank" rel="noreferrer">Issues</a>
+      <a href="https://github.com/rbalage/macscope#readme" target="_blank" rel="noreferrer">Docs</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year">2026</span> macscope contributors</span>
+    <span>Built for people who live in the terminal.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# macscope configuration
+# Helye: ~/Library/Application Support/macscope/config.toml
+# Létrehozás: macscope --init-config
+
+refresh_ms = 1000
+theme = "sonoma"            # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | mono
+chart_bg = "panel"           # panel | terminal | subtle | dark (B billentyű is váltja)
+hide_root_processes = false
+log_level = "error"          # error | default | info | debug
+log_predicate = ""           # pl. 'process == "WindowServer"'
+files_root = ""              # üres = $HOME
