@@ -113,9 +113,9 @@ GPU utilization and VRAM still come from `ioreg`, battery state from `pmset`, an
 
 ## Themes
 
-`sonoma` (default) · `sequoia` · `graphite` · `midnight` · `tokyo-night` · `catppuccin` · `gruvbox` · `nord` · `mono`
+`sonoma` (default) · `sequoia` · `graphite` · `midnight` · `tokyo-night` · `catppuccin` · `gruvbox` · `nord` · `dracula` · `rose-pine` · `kanagawa` · `everforest` · `one-dark` · `solarized-dark` · `mono`
 
-Press `T` anywhere to cycle. The chart surface is independently selectable with `B`; the default `panel` avoids a contrast hole in transparent terminals.
+Press `T` anywhere for the live theme picker: `↑`/`↓` (or `j`/`k`) preview instantly, `Enter`/`Esc` keep the selection. The chart surface is independently selectable with `B`; the default `panel` avoids a contrast hole in transparent terminals.
 
 ## Configuration
 
