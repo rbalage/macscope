@@ -40,19 +40,33 @@ A TUI 80×24 alatt nem indul el; 120×42 felett mutat mindent egyszerre. A layou
 
 ## Telepítés
 
+**Homebrew (ajánlott):**
+
+```bash
+brew install rbalage/tap/macscope
+macscope
+```
+
+**Vagy Cargo-val (Rust 1.88+):**
+
+```bash
+cargo install --git https://github.com/rbalage/macscope
+export PATH="$HOME/.cargo/bin:$PATH"
+macscope
+```
+
+A Cargo a `~/.cargo/bin` mappába telepít. Ha a `macscope` nem található, a fenti `export` a megoldás; tartósan a `~/.zshrc`-be írd be. A Homebrew az Apple Silicon binaryt telepíti, Rust nélkül.
+
+Forrásból:
+
 ```bash
 git clone https://github.com/rbalage/macscope.git
 cd macscope
 cargo build --release
 ./target/release/macscope
-
-# vagy telepítés a Cargo binárisok közé:
-cargo install --path . --force
-macscope
-# ha a macscope nem található: export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
-Követelmény: **macOS** (Apple Silicon vagy Intel), **Rust 1.88+**, 24-bit színű terminál (Terminal.app, iTerm2, Ghostty, WezTerm, Kitty) és monospace font (Menlo, SF Mono, JetBrains Mono, Fira Code).
+Követelmény: **macOS** (Apple Silicon vagy Intel), 24-bit színű terminál (Terminal.app, iTerm2, Ghostty, WezTerm, Kitty) és monospace font (Menlo, SF Mono, JetBrains Mono, Fira Code). Forrásból való buildhez **Rust 1.88+** is kell.
 Opcionális: Docker/Colima a Docker panelhez, Homebrew a services panelhez.
 
 ### Első indítás

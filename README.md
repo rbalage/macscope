@@ -54,12 +54,24 @@ More real screenshots and theme previews: **[rbalage.github.io/macscope](https:/
 <a id="install"></a>
 ## Install
 
-Requires **macOS** and **Rust 1.88+**. Apple Silicon is required for power/fan metrics; everything else also runs on Intel Macs.
+Requires **macOS**. Apple Silicon is required for power/fan metrics; everything else also runs on Intel Macs.
+
+**Homebrew (recommended):**
+
+```bash
+brew install rbalage/tap/macscope
+macscope
+```
+
+**Or with Cargo (Rust 1.88+):**
 
 ```bash
 cargo install --git https://github.com/rbalage/macscope
+export PATH="$HOME/.cargo/bin:$PATH"
 macscope
 ```
+
+Cargo installs into `~/.cargo/bin`. If `macscope` is not found after installing, the export line above is the fix; add it to `~/.zshrc` to make it permanent. Homebrew installs the prebuilt Apple Silicon binary and needs no Rust toolchain.
 
 Or build from source:
 
