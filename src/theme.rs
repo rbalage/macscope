@@ -88,6 +88,9 @@ impl Theme {
         "everforest",
         "one-dark",
         "solarized-dark",
+        "amoled",
+        "amoled-violet",
+        "amoled-ember",
         "mono",
     ];
 
@@ -333,6 +336,66 @@ impl Theme {
                 selected_bg: Color::Rgb(7, 54, 66),
                 header_bg: Color::Rgb(0, 33, 43),
             },
+            "amoled" => Self {
+                name: "amoled",
+                bg: Color::Rgb(0, 0, 0),
+                fg: Color::Rgb(245, 245, 247),
+                dim: Color::Rgb(142, 142, 147),
+                border: Color::Rgb(28, 28, 30),
+                accent: Color::Rgb(10, 132, 255),
+                ok: Color::Rgb(48, 209, 88),
+                warn: Color::Rgb(255, 214, 10),
+                crit: Color::Rgb(255, 69, 58),
+                cpu: Color::Rgb(10, 132, 255),
+                mem: Color::Rgb(191, 90, 242),
+                net_rx: Color::Rgb(100, 210, 255),
+                net_tx: Color::Rgb(48, 209, 88),
+                disk: Color::Rgb(255, 159, 10),
+                gpu: Color::Rgb(191, 90, 242),
+                ane: Color::Rgb(255, 55, 95),
+                selected_bg: Color::Rgb(10, 37, 64),
+                header_bg: Color::Rgb(0, 0, 0),
+            },
+            "amoled-violet" => Self {
+                name: "amoled-violet",
+                bg: Color::Rgb(0, 0, 0),
+                fg: Color::Rgb(243, 232, 255),
+                dim: Color::Rgb(139, 122, 158),
+                border: Color::Rgb(33, 26, 43),
+                accent: Color::Rgb(199, 125, 255),
+                ok: Color::Rgb(126, 231, 135),
+                warn: Color::Rgb(255, 214, 10),
+                crit: Color::Rgb(255, 92, 138),
+                cpu: Color::Rgb(179, 136, 255),
+                mem: Color::Rgb(255, 121, 198),
+                net_rx: Color::Rgb(125, 211, 252),
+                net_tx: Color::Rgb(126, 231, 135),
+                disk: Color::Rgb(240, 180, 41),
+                gpu: Color::Rgb(199, 125, 255),
+                ane: Color::Rgb(255, 121, 198),
+                selected_bg: Color::Rgb(42, 26, 58),
+                header_bg: Color::Rgb(0, 0, 0),
+            },
+            "amoled-ember" => Self {
+                name: "amoled-ember",
+                bg: Color::Rgb(0, 0, 0),
+                fg: Color::Rgb(245, 237, 230),
+                dim: Color::Rgb(154, 139, 128),
+                border: Color::Rgb(42, 33, 28),
+                accent: Color::Rgb(255, 159, 10),
+                ok: Color::Rgb(48, 209, 88),
+                warn: Color::Rgb(255, 214, 10),
+                crit: Color::Rgb(255, 69, 58),
+                cpu: Color::Rgb(255, 159, 10),
+                mem: Color::Rgb(255, 107, 107),
+                net_rx: Color::Rgb(100, 210, 255),
+                net_tx: Color::Rgb(48, 209, 88),
+                disk: Color::Rgb(255, 179, 64),
+                gpu: Color::Rgb(255, 107, 107),
+                ane: Color::Rgb(255, 55, 95),
+                selected_bg: Color::Rgb(51, 26, 0),
+                header_bg: Color::Rgb(0, 0, 0),
+            },
             "mono" => Self {
                 name: "mono",
                 bg: Color::Reset,
@@ -499,6 +562,13 @@ mod tests {
             ChartBackground::from_name("reset"),
             ChartBackground::Terminal
         );
+    }
+
+    #[test]
+    fn amoled_themes_are_true_black() {
+        for name in ["amoled", "amoled-violet", "amoled-ember"] {
+            assert_eq!(Theme::by_name(name).bg, Color::Rgb(0, 0, 0));
+        }
     }
 
     #[test]

@@ -3,7 +3,7 @@
 # Létrehozás: macscope --init-config
 
 refresh_ms = 1000
-theme = "sonoma"            # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | mono
+theme = "sonoma"            # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | dracula | rose-pine | kanagawa | everforest | one-dark | solarized-dark | amoled | amoled-violet | amoled-ember | mono
 chart_bg = "panel"           # panel | terminal | subtle | dark (B billentyű is váltja)
 hide_root_processes = false
 log_level = "error"          # error | default | info | debug

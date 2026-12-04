@@ -112,7 +112,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         key(theme, "1-9 / Tab", "switch tabs"),
         key(theme, "p / R", "pause / refresh now"),
         key(theme, "- / +", "faster / slower refresh"),
-        key(theme, "T", "theme picker (15 palettes)"),
+        key(theme, "T", "theme picker (18 palettes)"),
         key(
             theme,
             "B",

@@ -20,7 +20,7 @@ A cél az volt, hogy ne egy „Linuxos” monitor legyen, hanem otthon érezze m
 - **Keycap footer** – billentyű-kapszulák, jobb oldalon téma és státusz.
 - **Zebra táblák, státusz-pillek, kék kiválasztás** – processzek, konténerek, szolgáltatások, portok.
 - **Színezett macOS log-sorok** – típus-badge (ERROR/FAULT/INFO/DEBUG), időbélyeg, process, üzenet.
-- **15 téma** – `T` megnyitja a témaválasztót, a nyilakkal azonnal előnézhető; a startup téma a configban állítható.
+- **18 téma** – `T` megnyitja a témaválasztót, a nyilakkal azonnal előnézhető; a startup téma a configban állítható.
 
 ## Mit tud?
 
@@ -83,7 +83,7 @@ A konfig helye: `~/Library/Application Support/macscope/config.toml`.
 
 ```toml
 refresh_ms = 1000
-theme = "sonoma"             # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | mono
+theme = "sonoma"             # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | dracula | rose-pine | kanagawa | everforest | one-dark | solarized-dark | amoled | amoled-violet | amoled-ember | mono
 chart_bg = "panel"           # panel | terminal | subtle | dark (B billentyű is váltja)
 hide_root_processes = false
 log_level = "error"          # error | default | info | debug
@@ -103,6 +103,9 @@ files_root = ""              # üres = $HOME
 | `catppuccin` | lágy pasztell mocha |
 | `gruvbox` | meleg retro |
 | `nord` | hideg skandináv |
+| `amoled` | igazi fekete háttér, macOS kék |
+| `amoled-violet` | igazi fekete, lila |
+| `amoled-ember` | igazi fekete, borostyán |
 | `dracula` | klasszikus sötét, élénk lila |
 | `rose-pine` | lágy rózsa-fekete |
 | `kanagawa` | japán ihletésű, mély kék |
@@ -119,7 +122,7 @@ A `T` bármelyik panelen megnyitja a témaválasztót; a nyilakkal azonnal előn
 |---|---|
 | `1`–`9`, `Tab`, `Shift+Tab` | tab váltás |
 | `?` | súgó |
-| `T` | témaválasztó (15 paletta) |
+| `T` | témaválasztó (18 paletta) |
 | `B` | chart-háttér váltása (panel / terminal / subtle / dark) |
 | `p` | frissítés szüneteltetése |
 | `-` / `+` | gyorsabb / lassabb refresh (250 ms – 5 s) |

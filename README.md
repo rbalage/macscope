@@ -31,7 +31,7 @@ macOS is not Linux: there is no `/proc`, GPU power is hidden behind private fram
 - **Rootless power metrics** — CPU / GPU / ANE watts, frequencies, fans and temperatures via [macmon](https://github.com/vladkens/macmon) (IOReport + SMC + IOHID).
 - **Macmon-style history bars** — one solid column per sample, fixed axes and softened colors that blend into the chart surface. No noisy grids, no flicker.
 - **Nine panels in one window** — dashboard, processes, GPU/ANE, sensors, Docker, services, ports, logs and files.
-- **A proper Mac look** — macOS Sonoma palette, SF system colors, traffic-light header, segmented tabs, keycap footer and fifteen themes.
+- **A proper Mac look** — macOS Sonoma palette, SF system colors, traffic-light header, segmented tabs, keycap footer and eighteen themes.
 - **Keyboard-first** — everything is one key away. `?` opens the full cheat sheet.
 - **Small and fast** — a single ~3 MB binary, ~0.4% idle CPU and ~21 MB RSS.
 
@@ -115,7 +115,7 @@ GPU utilization and VRAM still come from `ioreg`, battery state from `pmset`, an
 |---|---|
 | `1`–`9`, `Tab`, `Shift+Tab` | switch panels |
 | `?` | help |
-| `T` | theme picker (15 palettes) |
+| `T` | theme picker (18 palettes) |
 | `-` / `+` | faster / slower refresh |
 | `B` | cycle chart background (`panel` / `terminal` / `subtle` / `dark`) |
 | `p` / `R` | pause / refresh now |
@@ -125,7 +125,7 @@ GPU utilization and VRAM still come from `ioreg`, battery state from `pmset`, an
 
 ## Themes
 
-`sonoma` (default) · `sequoia` · `graphite` · `midnight` · `tokyo-night` · `catppuccin` · `gruvbox` · `nord` · `dracula` · `rose-pine` · `kanagawa` · `everforest` · `one-dark` · `solarized-dark` · `mono`
+`sonoma` (default) · `sequoia` · `graphite` · `midnight` · `tokyo-night` · `catppuccin` · `gruvbox` · `nord` · `dracula` · `rose-pine` · `kanagawa` · `everforest` · `one-dark` · `solarized-dark` · `amoled` · `amoled-violet` · `amoled-ember` · `mono`
 
 Press `T` anywhere for the live theme picker: `↑`/`↓` (or `j`/`k`) preview instantly, `Enter`/`Esc` keep the selection. The chart surface is independently selectable with `B`; the default `panel` avoids a contrast hole in transparent terminals.
 
@@ -166,7 +166,7 @@ src/
 ├── collectors/   system, gpu, power (macmon), battery, docker, services, ports, logs, files
 ├── ui/           graph (bar charts), widgets, nine panels, modals
 ├── app.rs        state, keybindings, histories
-├── theme.rs      fifteen palettes + chart backgrounds
+├── theme.rs      eighteen palettes + chart backgrounds
 └── workers.rs    background samplers
 ```
 

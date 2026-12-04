@@ -69,7 +69,7 @@ pub fn ensure_example() -> Result<PathBuf> {
             &path,
             r#"# macscope configuration
 refresh_ms = 1000
-theme = "sonoma"            # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | mono
+theme = "sonoma"            # sonoma | sequoia | graphite | midnight | tokyo-night | catppuccin | gruvbox | nord | dracula | rose-pine | kanagawa | everforest | one-dark | solarized-dark | amoled | amoled-violet | amoled-ember | mono
 chart_bg = "panel"           # panel | terminal | subtle | dark (B cycles)
 hide_root_processes = false
 log_level = "error"          # error | default | info | debug
