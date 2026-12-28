@@ -1,3 +1,7 @@
+> **macscope is now written in Blood.** The active project lives at **[rbalage/macscope-blood](https://github.com/rbalage/macscope-blood)** — same nine tabs, same rootless power, **2.2 MB** binary, **~5 MB** RSS, 21 palettes. This repository keeps the original Rust version for reference.
+>
+> **New home:** https://rbalage.github.io/macscope-blood/
+
 <div align="center">
 
 <img src="docs/assets/dashboard.png" alt="macscope dashboard" width="100%">
