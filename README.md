@@ -24,6 +24,7 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-1.88%2B-b7410e?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-30d158?style=flat-square">
   <img alt="No sudo" src="https://img.shields.io/badge/sudo-not%20required-bf5af2?style=flat-square">
+  <a href="https://github.com/rbalage/macscope/releases"><img alt="downloads" src="https://img.shields.io/github/downloads/rbalage/macscope/total?style=flat-square&color=0a84ff"></a>
 </p>
 
 </div>
